@@ -17,7 +17,7 @@ npm.cmd run dev
 
 Open http://127.0.0.1:3000. Start nitya-server on port 4000 for /api/health. To override API_ORIGIN, copy .env.example to .env.local and use a bare origin without a trailing slash. Rebuild after changes.
 
-Run npm.cmd run lint, npm.cmd run typecheck, npm.cmd test and npm.cmd run build. Use npm.cmd start after building. Tests use Node 24 and the same test cases are configured for Vitest.
+Run npm.cmd run lint, npm.cmd run typecheck, npm.cmd test and npm.cmd run build. Production builds and startup both require API_ORIGIN. In PowerShell set $env:API_ORIGIN = 'http://127.0.0.1:4000' for the real local API before npm.cmd run build and keep it set for npm.cmd start. Rebuild whenever the origin changes. Tests use Node 24 and the same test cases are configured for Vitest.
 
 ## Packages and layout
 
@@ -27,6 +27,14 @@ Next.js, React, React DOM, Zod, Lucide React, Tailwind CSS and PostCSS. src/app 
 
 Run npm.cmd run test:vitest and npm.cmd run format:check after npm.cmd ci. Use npm.cmd run format to apply formatting.
 
-Install the headless Chromium shell once with npm.cmd exec -- playwright install chromium --only-shell. For local production and browser tests set API_ORIGIN=http://127.0.0.1:4417 in .env.local before npm.cmd run build. Run npm.cmd run test:e2e with port 3417 free. Leave port 4417 free for the health fixture. For real API forwarding, set API_ORIGIN to the running server origin and rebuild. On Vercel supply a bare HTTPS API_ORIGIN and rebuild after changes.
+Install the headless Chromium shell once with npm.cmd exec -- playwright install chromium --only-shell. For browser tests use the isolated fixture instead. Leave ports 3417 and 4417 free.
+
+```powershell
+$env:API_ORIGIN = 'http://127.0.0.1:4417'
+npm.cmd run build
+npm.cmd run test:e2e
+```
+
+Restore the real API origin and rebuild before normal use. On Vercel supply a bare HTTPS API_ORIGIN. Responses disable MIME sniffing and framing and limit cross-origin referrers to the origin on secure requests.
 
 Never commit local environment files, generated builds or secrets. See AGENTS.md before editing.
