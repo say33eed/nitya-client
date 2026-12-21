@@ -23,16 +23,10 @@ Run npm.cmd run lint, npm.cmd run typecheck, npm.cmd test and npm.cmd run build.
 
 Next.js, React, React DOM, Zod, Lucide React, Tailwind CSS and PostCSS. src/app holds layout, global CSS and smoke page. src/config contains validation. tests covers configuration and e2e holds Playwright checks. TypeScript and ESLint are local dev tools. See package.json and package-lock.json for exact versions.
 
-## Pending network setup
+## Quality checks
 
-Prettier and Vitest plus Playwright are configured but missing from the offline installation. With registry access, install them locally and review the resulting manifest and lockfile changes.
+Run npm.cmd run test:vitest and npm.cmd run format:check after npm.cmd ci. Use npm.cmd run format to apply formatting.
 
-```powershell
-npm.cmd install -D -E --strict-peer-deps --engine-strict vitest@5 prettier@3 @playwright/test@1.64.1
-npm.cmd run test:vitest
-npm.cmd run format:check
-npm.cmd exec -- playwright install chromium
-npm.cmd run test:e2e
-```
+Install the headless Chromium shell once with npm.cmd exec -- playwright install chromium --only-shell. Run npm.cmd run test:e2e with port 3000 free.
 
 Never commit local environment files, generated builds or secrets. See AGENTS.md before editing.

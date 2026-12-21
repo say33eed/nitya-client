@@ -8,7 +8,13 @@ test('health forwarding defaults to the local API', () => {
 });
 
 test('reject invalid origins, credentials, paths and query strings', () => {
-  for (const value of ['', 'ftp://example.com', 'https://user@example.com', 'https://a/b', 'https://a?q']) {
+  for (const value of [
+    '',
+    'ftp://example.com',
+    'https://user@example.com',
+    'https://a/b',
+    'https://a?q',
+  ]) {
     assert.throws(() => apiOrigin(value), /API_ORIGIN/);
   }
 });
