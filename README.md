@@ -27,6 +27,6 @@ Next.js, React, React DOM, Zod, Lucide React, Tailwind CSS and PostCSS. src/app 
 
 Run npm.cmd run test:vitest and npm.cmd run format:check after npm.cmd ci. Use npm.cmd run format to apply formatting.
 
-Install the headless Chromium shell once with npm.cmd exec -- playwright install chromium --only-shell. Run npm.cmd run test:e2e with port 3000 free.
+Install the headless Chromium shell once with npm.cmd exec -- playwright install chromium --only-shell. For local production and browser tests set API_ORIGIN=http://127.0.0.1:4417 in .env.local before npm.cmd run build. Run npm.cmd run test:e2e with port 3417 free. Leave port 4417 free for the health fixture. For real API forwarding, set API_ORIGIN to the running server origin and rebuild. On Vercel supply a bare HTTPS API_ORIGIN and rebuild after changes.
 
 Never commit local environment files, generated builds or secrets. See AGENTS.md before editing.
