@@ -1,0 +1,29 @@
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Noto+Sans+Bengali:wght@100..900&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --color-ink: #080808;
+  --color-paper: #ffffff;
+  --color-lime: #c5f36b;
+  --font-sans: 'Geist', 'Noto Sans Bengali', system-ui, sans-serif;
+  --font-bengali: 'Noto Sans Bengali', 'Nirmala UI', sans-serif;
+  --spacing: 0.25rem;
+}
+
+@layer base {
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+  }
+
+  :lang(bn) {
+    font-family: var(--font-bengali);
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+}
