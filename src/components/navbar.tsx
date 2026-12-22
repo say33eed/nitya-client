@@ -1,12 +1,13 @@
 /* eslint-disable @next/next/no-location-assign-relative-destination -- Authentication navigation refreshes session state. */
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ChevronDown, LogOut, Menu, ShoppingCart, UserRound, X } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { authClient } from '@/lib/auth-client';
+import { requestData, type CartItem } from '@/lib/catalogue';
 import { ThemeControl } from './theme';
 
 export function Navbar() {
@@ -20,6 +21,25 @@ function Navigation({ pathname }: { pathname: string }) {
   const [failed, setFailed] = useState(false);
   const { data, isPending } = authClient.useSession();
   const user = data?.user;
+  const [cartCount, setCartCount] = useState(0);
+  const customerId = user?.role === 'customer' ? user.id : undefined;
+  useEffect(() => {
+    if (!customerId) return;
+    let active = true;
+    const refresh = () => {
+      void requestData<CartItem[]>('/api/cart')
+        .then((items) => {
+          if (active) setCartCount(items.reduce((sum, item) => sum + item.quantity, 0));
+        })
+        .catch(() => {});
+    };
+    refresh();
+    window.addEventListener('nitya-cart-change', refresh);
+    return () => {
+      active = false;
+      window.removeEventListener('nitya-cart-change', refresh);
+    };
+  }, [customerId]);
   const role =
     user?.role === 'admin' ? 'Admin' : user?.role === 'manager' ? 'Store manager' : 'Customer';
   const links = [
@@ -101,12 +121,12 @@ function Navigation({ pathname }: { pathname: string }) {
           <Link
             href="/cart"
             className="nav-icon nav-cart"
-            aria-label="Cart, 0 products"
+            aria-label={`Cart, ${customerId ? cartCount : 0} products`}
             onClick={() => setOpen(null)}
           >
             <ShoppingCart size={21} />
             <span className="nav-cart-count" aria-hidden="true">
-              0
+              {customerId ? cartCount : 0}
             </span>
           </Link>
           <div className="nav-desktop-account">
