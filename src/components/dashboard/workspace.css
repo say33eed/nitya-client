@@ -46,8 +46,7 @@
   background: var(--muted);
 }
 .workspace-dock a[aria-current='page'] {
-  background: var(--accent);
-  color: var(--accent-text);
+  background: transparent;
 }
 .workspace-dock a:focus-visible {
   outline: 2px solid var(--foreground);
@@ -131,6 +130,102 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .workspace-dock a {
+    transition: none;
+  }
+}
+
+.workspace-stat {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.workspace-stat-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--accent-text);
+}
+.workspace-stat-value {
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Keep the workspace between the global header and the dock. */
+.site-shell:has(.workspace) {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+.site-shell:has(.workspace) .nav-shell {
+  position: relative;
+  top: auto;
+  flex-shrink: 0;
+}
+.site-shell:has(.workspace) .site-content {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+.workspace {
+  display: flex;
+  flex-direction: column;
+  max-width: 1464px;
+  margin-inline: auto;
+  min-height: 0;
+  padding: 16px 12px calc(12px + env(safe-area-inset-bottom));
+  gap: 16px;
+}
+.workspace-content {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  align-content: start;
+  overscroll-behavior: contain;
+}
+.workspace-dock {
+  position: relative;
+  bottom: auto;
+  left: auto;
+  transform: none;
+  order: 1;
+  flex-shrink: 0;
+  align-self: center;
+  max-width: 100%;
+}
+.workspace-dock a {
+  padding-block: 4px;
+}
+.workspace-dock-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  transition:
+    background 180ms ease,
+    color 180ms ease;
+}
+.workspace-dock a:hover {
+  background: transparent;
+}
+.workspace-dock a:hover .workspace-dock-icon {
+  background: var(--muted);
+}
+.workspace-dock a[aria-current='page'] .workspace-dock-icon {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+.workspace-dock a > span:last-child {
+  color: var(--secondary-text);
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace-dock-icon {
     transition: none;
   }
 }

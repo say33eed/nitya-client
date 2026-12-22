@@ -38,7 +38,9 @@ export function DashboardShell({
               aria-label={label}
               aria-current={selected ? 'page' : undefined}
             >
-              <Icon size={22} />
+              <span className="workspace-dock-icon" aria-hidden="true">
+                <Icon size={22} />
+              </span>
               <span>{label}</span>
             </Link>
           ))}
