@@ -2,12 +2,14 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Minus, Plus, Trash2, ShoppingBag, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/button';
 import { requestData, money, salePrice, type CartItem } from '@/lib/catalogue';
 import styles from './cart-view.module.css';
 
 export function CartView() {
+  const router = useRouter();
   const [items, setItems] = useState<CartItem[] | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -174,9 +176,7 @@ export function CartView() {
             <Button
               variant="accent"
               disabled={busy || unavailable || !!error}
-              onClick={() =>
-                setError('Checkout will be available in the next implementation step.')
-              }
+              onClick={() => router.push('/dashboard?view=checkout')}
             >
               Proceed to checkout <ArrowRight size={18} />
             </Button>

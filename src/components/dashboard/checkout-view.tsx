@@ -1,0 +1,241 @@
+'use client';
+import { useEffect, useState, type FormEvent } from 'react';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { Button } from '@/components/button';
+import { money, requestData, salePrice, type CartItem } from '@/lib/catalogue';
+import styles from './cart-view.module.css';
+type Delivery = { name: string; phone: string; address: string };
+export function CheckoutView({ name, userId }: { name: string; userId: string }) {
+  const storageKey = `nitya:checkout:delivery:${userId}`;
+  const receipt = useSearchParams().get('receipt');
+  const [items, setItems] = useState<CartItem[] | null>(null);
+  const [delivery, setDelivery] = useState<Delivery>({ name, phone: '', address: '' });
+  const [step, setStep] = useState(1);
+  const [method, setMethod] = useState('cod');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [state, setState] = useState('');
+  const [key, setKey] = useState('');
+  useEffect(() => {
+    const controller = new AbortController();
+    if (receipt)
+      void requestData<{ state: string }>(`/api/checkout/${encodeURIComponent(receipt)}`, {
+        signal: controller.signal,
+      })
+        .then((data) => {
+          setState(data.state);
+          window.dispatchEvent(new Event('nitya-cart-change'));
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) setError('Unable to confirm payment. Refresh this page.');
+        });
+    else
+      void requestData<CartItem[]>('/api/cart', { signal: controller.signal })
+        .then((data) => {
+          if (controller.signal.aborted) return;
+          try {
+            const raw = sessionStorage.getItem(storageKey);
+            if (raw) {
+              const saved = JSON.parse(raw) as Partial<Delivery> | null;
+              if (
+                saved &&
+                typeof saved.name === 'string' &&
+                typeof saved.phone === 'string' &&
+                typeof saved.address === 'string'
+              ) {
+                setDelivery({
+                  name: saved.name.slice(0, 120),
+                  phone: saved.phone.slice(0, 20),
+                  address: saved.address.slice(0, 500),
+                });
+              }
+            }
+          } catch {
+            /* Storage may be unavailable. Checkout still works. */
+          }
+          setItems(data);
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) setError('Unable to load cart. Refresh this page.');
+        });
+    return () => controller.abort();
+  }, [receipt, storageKey]);
+  function updateDelivery(value: Delivery) {
+    setDelivery(value);
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify(value));
+    } catch {
+      /* Keep the in-memory form usable. */
+    }
+  }
+  async function place() {
+    if (busy) return;
+    setBusy(true);
+    setError('');
+    const id = key || crypto.randomUUID();
+    setKey(id);
+    try {
+      const result = await requestData<{ state: string; url?: string }>('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...delivery, method, key: id }),
+      });
+      if (result.url) {
+        window.location.assign(result.url);
+        return;
+      }
+      setState(result.state);
+      window.dispatchEvent(new Event('nitya-cart-change'));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Checkout failed.');
+    } finally {
+      setBusy(false);
+    }
+  }
+  function next(event: FormEvent) {
+    event.preventDefault();
+    setStep(2);
+  }
+  const total =
+    (items ?? []).reduce(
+      (sum, item) => sum + Math.round(salePrice(item.product) * 100) * item.quantity,
+      0,
+    ) / 100;
+  return (
+    <section className={styles.cart}>
+      <header className="workspace-heading">
+        <h1>Checkout.</h1>
+        <p className="muted-text">Delivery · Payment · Done</p>
+      </header>
+      {error && (
+        <p role="alert" className={styles.error}>
+          {error}
+        </p>
+      )}
+      {state ? (
+        <div className={styles.empty}>
+          <h2>
+            {state === 'paid' || state === 'placed'
+              ? 'Order placed successfully.'
+              : state === 'reserved'
+                ? 'Payment confirmation pending.'
+                : 'Payment not completed.'}
+          </h2>
+          <Link
+            className="button button-primary"
+            href={state === 'paid' || state === 'placed' ? '/dashboard' : '/dashboard?view=cart'}
+          >
+            Continue
+          </Link>
+        </div>
+      ) : receipt || !items ? (
+        <div aria-busy={!error}> {error ? '' : 'Loading checkout…'}</div>
+      ) : !items.length ? (
+        <div className={styles.empty}>
+          Your cart is empty.<Link href="/shop">Explore market</Link>
+        </div>
+      ) : (
+        <div className={styles.layout}>
+          <div className={styles.summary}>
+            {step === 1 ? (
+              <form className="profile-form" onSubmit={next}>
+                <h2>Delivery information</h2>
+                <label className="auth-label">
+                  Customer name
+                  <input
+                    className="field"
+                    required
+                    maxLength={120}
+                    value={delivery.name}
+                    onChange={(e) => updateDelivery({ ...delivery, name: e.target.value })}
+                  />
+                </label>
+                <label className="auth-label">
+                  Contact number
+                  <input
+                    className="field"
+                    type="tel"
+                    required
+                    minLength={7}
+                    maxLength={20}
+                    value={delivery.phone}
+                    onChange={(e) => updateDelivery({ ...delivery, phone: e.target.value })}
+                  />
+                </label>
+                <label className="auth-label">
+                  Delivery address
+                  <textarea
+                    className="field"
+                    required
+                    minLength={5}
+                    maxLength={500}
+                    rows={4}
+                    value={delivery.address}
+                    onChange={(e) => updateDelivery({ ...delivery, address: e.target.value })}
+                  />
+                </label>
+                <Button type="submit" variant="accent">
+                  Continue to payment
+                </Button>
+              </form>
+            ) : (
+              <>
+                <h2>Payment method</h2>
+                <label>
+                  <input
+                    type="radio"
+                    name="payment"
+                    checked={method === 'cod'}
+                    onChange={() => setMethod('cod')}
+                    disabled={busy}
+                  />{' '}
+                  Cash on Delivery
+                </label>
+                <label>
+                  <input
+                    type="radio"
+                    name="payment"
+                    checked={method === 'online'}
+                    onChange={() => setMethod('online')}
+                    disabled={busy}
+                  />{' '}
+                  SSLCommerz sandbox
+                </label>
+                <Button variant="outline" disabled={busy} onClick={() => setStep(1)}>
+                  Edit delivery information
+                </Button>
+              </>
+            )}
+          </div>
+          <aside className={styles.summary}>
+            <h2>Order summary</h2>
+            {items.map((item) => (
+              <div key={item._id}>
+                <span>
+                  {item.product.name} × {item.quantity}
+                </span>
+                <span>{money(salePrice(item.product) * item.quantity)}</span>
+              </div>
+            ))}
+            <div className={styles.total}>
+              <span>Total payable</span>
+              <strong>{money(total)}</strong>
+            </div>
+            {step === 2 && (
+              <Button
+                variant="accent"
+                loading={busy}
+                disabled={items.some((item) => item.quantity > item.product.stock)}
+                onClick={() => void place()}
+              >
+                {method === 'cod' ? 'Place order' : 'Pay securely'}
+              </Button>
+            )}
+            <Link href="/dashboard?view=cart">Back to cart</Link>
+          </aside>
+        </div>
+      )}
+    </section>
+  );
+}

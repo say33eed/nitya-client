@@ -1,5 +1,6 @@
 'use client';
-import { useState, type FormEvent } from 'react';
+import { Suspense, useState, type FormEvent } from 'react';
+import { CheckoutView } from './dashboard/checkout-view';
 import { CartView } from './dashboard/cart-view';
 import { CustomerOverview } from './dashboard/customer-overview';
 import { ManagerOrders } from './dashboard/manager-orders';
@@ -42,7 +43,11 @@ export function DashboardEntry({ view = 'overview' }: { view?: string }) {
   const user = data.user;
   return (
     <DashboardShell role={user.role ?? 'customer'} active={user.active === true} view={view}>
-      {view === 'cart' && user.role === 'customer' && user.active === true ? (
+      {view === 'checkout' && user.role === 'customer' && user.active === true ? (
+        <Suspense fallback={<p>Loading checkout…</p>}>
+          <CheckoutView key={user.id} userId={user.id} name={user.name} />
+        </Suspense>
+      ) : view === 'cart' && user.role === 'customer' && user.active === true ? (
         <CartView key={user.id} />
       ) : view === 'manage-orders' &&
         user.role === 'manager' &&

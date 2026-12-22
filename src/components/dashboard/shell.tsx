@@ -2,6 +2,7 @@
 import { type ReactNode } from 'react';
 import Link from 'next/link';
 import {
+  CreditCard,
   ShoppingBag,
   Store,
   PackagePlus,
@@ -70,6 +71,12 @@ export function DashboardShell({
             href: '/dashboard?view=cart',
             icon: ShoppingCart,
             selected: view === 'cart',
+          },
+          {
+            label: 'Checkout',
+            href: '/dashboard?view=checkout',
+            icon: CreditCard,
+            selected: view === 'checkout',
           },
         ]
       : []),
