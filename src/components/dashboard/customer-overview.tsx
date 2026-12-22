@@ -80,22 +80,19 @@ export function CustomerOverview() {
       </div>
       <WorkspaceTile title="Order distribution">
         {data && data.total > 0 ? (
-          <>
-            <div className="customer-distribution" aria-hidden="true">
-              {distribution
-                .filter((item) => item.value > 0)
-                .map((item) => (
-                  <span key={item.label} style={{ flex: item.value, background: item.color }} />
-                ))}
-            </div>
-            <div className="customer-distribution-legend">
-              {distribution.map((item) => (
-                <span key={item.label}>
-                  {item.label}: {item.value} ({Math.round((item.value / data.total) * 100)}%)
-                </span>
-              ))}
-            </div>
-          </>
+          <div className="admin-distribution">
+            {distribution.map(({ label, value, color }) => (
+              <div key={label} className="admin-chart-row">
+                <div>
+                  <span>{label}</span>
+                  <span>{value.toLocaleString('en-BD')}</span>
+                </div>
+                <div className="admin-chart-track">
+                  <span style={{ width: `${(value / data.total) * 100}%`, background: color }} />
+                </div>
+              </div>
+            ))}
+          </div>
         ) : (
           <p className="muted-text">
             {data

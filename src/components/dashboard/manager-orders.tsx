@@ -13,6 +13,7 @@ type Order = {
   createdAt: string;
   totalAmount: number;
   paymentStatus: string;
+  paymentMethod: string;
   status: string;
 };
 const next: Record<string, string[]> = {
@@ -121,7 +122,9 @@ export function ManagerOrders() {
             <tbody>
               {rows.map((order) => {
                 const options = (next[order.status] ?? []).filter(
-                  (s) => s !== 'cancelled' || order.paymentStatus === 'unpaid',
+                  (s) =>
+                    s !== 'cancelled' ||
+                    (order.paymentStatus === 'unpaid' && order.paymentMethod === 'cod'),
                 );
                 const selected = choices[order.id] ?? '';
                 return (
@@ -174,6 +177,10 @@ export function ManagerOrders() {
         >
           <p>
             Update {confirm.orderNumber} to {label(choices[confirm.id] ?? '')}?
+            {choices[confirm.id] === 'delivered' &&
+              confirm.paymentStatus === 'unpaid' &&
+              confirm.paymentMethod === 'cod' &&
+              ' Confirm that cash payment has been collected.'}
           </p>
           <div className="manager-orders-actions">
             <Button loading={busy} onClick={() => void update()}>
