@@ -1,0 +1,81 @@
+.manager-orders-toolbar,
+.manager-orders-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.manager-orders-toolbar {
+  justify-content: space-between;
+  margin: 16px 0;
+}
+.manager-orders-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 16px;
+  margin-block: 12px;
+}
+.manager-orders-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.manager-orders-table th,
+.manager-orders-table td {
+  text-align: left;
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.manager-orders-table th {
+  font-weight: 500;
+  color: var(--secondary-text);
+}
+.manager-orders-table tr:last-child td {
+  border-bottom: 0;
+}
+.manager-orders-actions .dropdown {
+  min-width: 140px;
+  flex: 1;
+}
+@media (max-width: 1050px) {
+  .manager-orders-table,
+  .manager-orders-table tbody,
+  .manager-orders-table tr,
+  .manager-orders-table td {
+    display: block;
+  }
+  .manager-orders-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .manager-orders-table tr {
+    border-bottom: 1px solid var(--border);
+    padding: 12px 0;
+  }
+  .manager-orders-table tr:last-child {
+    border: 0;
+  }
+  .manager-orders-table td {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    border: 0;
+    padding: 8px 0;
+  }
+  .manager-orders-table td::before {
+    content: attr(data-label);
+    color: var(--secondary-text);
+    flex-shrink: 0;
+  }
+  .manager-orders-table td:last-child {
+    flex-wrap: wrap;
+  }
+  .manager-orders-actions {
+    max-width: 100%;
+  }
+}

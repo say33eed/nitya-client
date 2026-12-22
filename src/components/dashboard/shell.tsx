@@ -2,6 +2,7 @@
 import { type ReactNode } from 'react';
 import Link from 'next/link';
 import {
+  ShoppingBag,
   Store,
   PackagePlus,
   LayoutGrid,
@@ -37,6 +38,12 @@ export function DashboardShell({
             href: '/dashboard?view=add-products',
             icon: PackagePlus,
             selected: view === 'add-products',
+          },
+          {
+            label: 'Manage Orders',
+            href: '/dashboard?view=manage-orders',
+            icon: ShoppingBag,
+            selected: view === 'manage-orders',
           },
         ]
       : []),

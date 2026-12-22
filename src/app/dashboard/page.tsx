@@ -8,7 +8,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ v
         view === 'managers' ||
         view === 'transactions' ||
         view === 'add-products' ||
-        view === 'my-store'
+        view === 'my-store' ||
+        view === 'manage-orders'
           ? view
           : 'overview'
       }
