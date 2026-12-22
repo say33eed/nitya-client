@@ -908,3 +908,50 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* Authentication form spacing: scoped to the existing authentication layout. */
+.auth-content {
+  padding: 16px;
+  border-radius: 18px;
+  min-width: 0;
+}
+.auth-content .auth-label {
+  gap: 8px;
+  min-width: 0;
+}
+.auth-content > .auth-label {
+  margin-bottom: 24px;
+}
+.auth-content .field,
+.auth-content .dropdown-trigger {
+  min-height: 48px;
+}
+.auth-content .auth-divider {
+  margin-block: 24px;
+}
+.auth-content .auth-form {
+  gap: 16px;
+}
+.auth-content .auth-form > .auth-wide {
+  margin-top: 8px;
+}
+.auth-content .auth-footer {
+  margin-top: 24px;
+}
+.auth-content .password-toggle {
+  top: 0;
+  bottom: 0;
+}
+.auth-art {
+  border-radius: 18px;
+}
+@media (min-width: 601px) {
+  .auth-content {
+    padding: 24px;
+  }
+}
+@media (min-width: 1024px) {
+  .auth-content {
+    padding: 32px;
+  }
+}
