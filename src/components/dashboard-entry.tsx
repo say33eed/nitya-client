@@ -4,6 +4,7 @@ import { Button } from './button';
 import Image from 'next/image';
 import Link from 'next/link';
 import { authClient } from '@/lib/auth-client';
+import { AdminTransactions } from './dashboard/admin-transactions';
 import { AdminManagers } from './dashboard/admin-managers';
 import { AdminOverview } from './dashboard/admin-overview';
 import { DashboardShell, WorkspaceTile } from './dashboard/shell';
@@ -39,6 +40,8 @@ export function DashboardEntry({ view = 'overview' }: { view?: string }) {
         <Profile key={user.id} user={user} refresh={refetch} />
       ) : view === 'managers' && user.role === 'admin' && user.active === true ? (
         <AdminManagers />
+      ) : view === 'transactions' && user.role === 'admin' && user.active === true ? (
+        <AdminTransactions />
       ) : (
         <>
           <header className="workspace-heading">

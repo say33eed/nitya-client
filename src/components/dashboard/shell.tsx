@@ -1,7 +1,7 @@
 'use client';
 import { type ReactNode } from 'react';
 import Link from 'next/link';
-import { LayoutGrid, UserRound, ShoppingCart, UsersRound } from 'lucide-react';
+import { LayoutGrid, UserRound, ShoppingCart, UsersRound, ReceiptText } from 'lucide-react';
 import './workspace.css';
 export function DashboardShell({
   role,
@@ -23,6 +23,12 @@ export function DashboardShell({
             href: '/dashboard?view=managers',
             icon: UsersRound,
             selected: view === 'managers',
+          },
+          {
+            label: 'Transactions',
+            href: '/dashboard?view=transactions',
+            icon: ReceiptText,
+            selected: view === 'transactions',
           },
         ]
       : []),
