@@ -21,15 +21,27 @@ function intendedRoute(next?: string) {
     : '/dashboard';
 }
 
-export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
+export function AuthForm({
+  mode,
+  next,
+  oauthError,
+}: {
+  mode: Mode;
+  next?: string;
+  oauthError?: string;
+}) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [photo, setPhoto] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState<'customer' | 'manager'>('customer');
+  const [role, setRole] = useState<'' | 'customer' | 'manager'>('');
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState(
+    oauthError
+      ? 'Google sign-in could not complete. Choose an account type to register, or return to Sign In if you already have an account.'
+      : '',
+  );
   const [success, setSuccess] = useState(false);
   const [attempted, setAttempted] = useState(false);
   const register = mode === 'register';
@@ -45,6 +57,10 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
     setAttempted(true);
     setMessage('');
     setSuccess(false);
+    if (register && !role) {
+      setMessage('Choose an account type.');
+      return;
+    }
     if ((register || mode === 'reset') && !valid) return;
     setBusy(true);
     try {
@@ -97,15 +113,23 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
     }
   }
   async function google() {
+    if (register && !role) {
+      setMessage('Choose an account type.');
+      return;
+    }
     setBusy(true);
     setMessage('');
     setSuccess(false);
     try {
       const result = await authClient.signIn.social({
         provider: 'google',
+        requestSignUp: register,
         ...(register ? { additionalData: { requestedRole: role } } : {}),
         callbackURL: window.location.origin + intendedRoute(next),
-        errorCallbackURL: window.location.origin + '/login?oauthError=1',
+        errorCallbackURL:
+          window.location.origin +
+          '/register?oauthError=1&next=' +
+          encodeURIComponent(intendedRoute(next)),
       });
       if (result.error) throw new Error(result.error.message || 'Google sign in failed.');
     } catch (error) {
@@ -141,6 +165,7 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
             Account type
             <Dropdown
               label="Account type"
+              placeholder="Select account type"
               value={role}
               onChange={setRole}
               options={[
@@ -152,7 +177,12 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
         )}
         {!recovery && (
           <>
-            <Button variant="outline" className="auth-wide" disabled={busy} onClick={google}>
+            <Button
+              variant="outline"
+              className="auth-wide"
+              disabled={busy || (register && !role)}
+              onClick={google}
+            >
               <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
                 <path
                   fill="#4285F4"
@@ -261,7 +291,13 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
               )}
             </>
           )}
-          <Button type="submit" size="lg" loading={busy} className="auth-wide">
+          <Button
+            type="submit"
+            size="lg"
+            loading={busy}
+            disabled={register && !role}
+            className="auth-wide"
+          >
             {register
               ? 'Create account'
               : mode === 'forgot'

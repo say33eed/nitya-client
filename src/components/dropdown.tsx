@@ -10,6 +10,7 @@ export function Dropdown<T extends string>({
   value,
   options,
   onChange,
+  placeholder = '',
   compact = false,
   disabled = false,
 }: {
@@ -17,6 +18,7 @@ export function Dropdown<T extends string>({
   value: T;
   options: readonly DropdownOption<T>[];
   onChange: (value: T) => void;
+  placeholder?: string;
   compact?: boolean;
   disabled?: boolean;
 }) {
@@ -37,7 +39,10 @@ export function Dropdown<T extends string>({
   function openList() {
     setOpen(true);
     requestAnimationFrame(() =>
-      list.current?.querySelector<HTMLButtonElement>('[aria-selected="true"]')?.focus(),
+      (
+        list.current?.querySelector<HTMLButtonElement>('[aria-selected="true"]') ??
+        list.current?.querySelector<HTMLButtonElement>('[role="option"]')
+      )?.focus(),
     );
   }
   function select(next: T) {
@@ -58,7 +63,7 @@ export function Dropdown<T extends string>({
         ref={trigger}
         disabled={disabled}
         className="dropdown-trigger"
-        aria-label={label + ': ' + (selected?.label ?? '')}
+        aria-label={label + ': ' + (selected?.label ?? placeholder)}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={id}
@@ -71,7 +76,7 @@ export function Dropdown<T extends string>({
         }}
       >
         {selected?.icon}
-        <span>{selected?.label}</span>
+        <span>{selected?.label ?? placeholder}</span>
         <ChevronDown size={15} aria-hidden="true" />
       </button>
       <div
