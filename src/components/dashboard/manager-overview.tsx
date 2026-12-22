@@ -99,14 +99,14 @@ export function ManagerOverview() {
             <p className="muted-text">No orders recorded yet.</p>
           ) : (
             <div className="admin-distribution">
-              {distribution.map(({ label, value }) => (
+              {distribution.map(({ label, value, color }) => (
                 <div key={label} className="admin-chart-row">
                   <div>
                     <span>{label}</span>
                     <span>{value.toLocaleString('en-BD')}</span>
                   </div>
                   <div className="admin-chart-track">
-                    <span style={{ width: `${(value / data.orders) * 100}%` }} />
+                    <span style={{ width: `${(value / data.orders) * 100}%`, background: color }} />
                   </div>
                 </div>
               ))}
