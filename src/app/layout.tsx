@@ -1,3 +1,4 @@
+import { GroceryAssistant } from '@/components/grocery-assistant';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { AuthPromptProvider } from '@/components/auth-prompt';
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
           <Navbar />
           <div className="site-content">{children}</div>
           <Footer />
+          <GroceryAssistant />
         </AuthPromptProvider>
       </body>
     </html>
