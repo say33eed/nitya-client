@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { Footer } from '@/components/footer';
 import { Navbar } from '@/components/navbar';
 import { themeScript } from '@/components/theme-script';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'nitya | everyday needs, simplified.',
+  title: 'nitya | Everyday needs, simplified.',
   icons: { icon: '/brand/icon.svg' },
   robots: { index: false, follow: false },
 };
@@ -16,9 +17,10 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body>
+      <body className="site-shell">
         <Navbar />
-        {children}
+        <div className="site-content">{children}</div>
+        <Footer />
       </body>
     </html>
   );

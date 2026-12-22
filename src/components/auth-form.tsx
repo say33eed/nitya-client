@@ -298,7 +298,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
         />
         <div className="auth-art-caption">
           <h2>Fresh essentials. Every day.</h2>
-          <p>everyday needs, simplified.</p>
+          <p>Everyday needs, simplified.</p>
         </div>
       </aside>
     </main>

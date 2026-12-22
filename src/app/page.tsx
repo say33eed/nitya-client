@@ -3,7 +3,7 @@ import { Button } from '@/components/button';
 export default function SmokePage() {
   return (
     <main className="foundation-preview">
-      <p className="eyebrow">everyday needs, simplified.</p>
+      <p className="eyebrow">Everyday needs, simplified.</p>
       <h1>nitya</h1>
       <p className="muted-text">Frontend smoke test</p>
       <section className="surface preview-panel" aria-label="Design system preview">
