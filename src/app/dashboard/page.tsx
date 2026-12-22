@@ -1,5 +1,5 @@
 import { DashboardEntry } from '@/components/dashboard-entry';
-
-export default function Page() {
-  return <DashboardEntry />;
+export default async function Page({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
+  const { view } = await searchParams;
+  return <DashboardEntry view={view === 'profile' || view === 'managers' ? view : 'overview'} />;
 }

@@ -1,47 +1,80 @@
 'use client';
-
 import { useState, type FormEvent } from 'react';
 import { Button } from './button';
 import Image from 'next/image';
 import Link from 'next/link';
 import { authClient } from '@/lib/auth-client';
+import { AdminManagers } from './dashboard/admin-managers';
+import { AdminOverview } from './dashboard/admin-overview';
+import { DashboardShell, WorkspaceTile } from './dashboard/shell';
 
-export function DashboardEntry() {
+export function DashboardEntry({ view = 'overview' }: { view?: string }) {
   const { data, isPending, error, refetch } = authClient.useSession();
-  return (
-    <main className="dashboard-page">
-      <h1>Dashboard</h1>
-      {isPending ? (
-        <p>Loading account…</p>
-      ) : error ? (
+  if (isPending)
+    return (
+      <main className="workspace-loading" aria-busy="true">
+        Loading workspace…
+      </main>
+    );
+  if (error)
+    return (
+      <main className="workspace-loading">
         <p role="alert">Unable to load your account.</p>
-      ) : !data ? (
-        <p>
-          Please{' '}
-          <Link className="auth-link" href="/login?next=/dashboard">
-            sign in
-          </Link>
-          .
-        </p>
+        <Button onClick={() => void refetch()}>Retry</Button>
+      </main>
+    );
+  if (!data)
+    return (
+      <main className="workspace-loading">
+        <p>Sign in to access your workspace.</p>
+        <Link className="button button-primary" href="/login?next=/dashboard">
+          Sign in
+        </Link>
+      </main>
+    );
+  const user = data.user;
+  return (
+    <DashboardShell role={user.role ?? 'customer'} active={user.active === true} view={view}>
+      {view === 'profile' ? (
+        <Profile key={user.id} user={user} refresh={refetch} />
+      ) : view === 'managers' && user.role === 'admin' && user.active === true ? (
+        <AdminManagers />
       ) : (
         <>
-          <h2>Welcome, {data.user.name}.</h2>
-          <p className="muted-text">
-            {data.user.role === 'manager' && !data.user.active
-              ? 'Your store manager account is awaiting approval.'
-              : data.user.role === 'admin'
-                ? 'Admin dashboard'
-                : data.user.role === 'manager'
-                  ? 'Store manager dashboard'
-                  : 'Customer dashboard'}
-          </p>
-          <Profile key={data.user.id} user={data.user} refresh={refetch} />
+          <header className="workspace-heading">
+            <p className="muted-text">
+              {user.role === 'admin'
+                ? 'Administration'
+                : user.role === 'manager'
+                  ? 'Store management'
+                  : 'Personal workspace'}
+            </p>
+            <h1>Welcome, {user.name}.</h1>
+          </header>
+          {user.role === 'admin' && user.active === true ? (
+            <AdminOverview key={user.id} />
+          ) : (
+            <div className="workspace-bento">
+              <WorkspaceTile hero title="Your workspace">
+                <p>
+                  {user.role === 'manager' && !user.active
+                    ? 'Your store manager account is awaiting approval.'
+                    : 'Your account is ready.'}
+                </p>
+              </WorkspaceTile>
+              <WorkspaceTile title="My profile">
+                <p>{user.email}</p>
+                <Link className="auth-link" href="/dashboard?view=profile">
+                  Manage profile
+                </Link>
+              </WorkspaceTile>
+            </div>
+          )}
         </>
       )}
-    </main>
+    </DashboardShell>
   );
 }
-
 function Profile({
   user,
   refresh,
