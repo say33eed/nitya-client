@@ -38,3 +38,7 @@ npm.cmd run test:e2e
 Restore the real API origin and rebuild before normal use. On Vercel supply a bare HTTPS API_ORIGIN. Responses disable MIME sniffing and framing and limit cross-origin referrers to the origin on secure requests.
 
 Never commit local environment files, generated builds or secrets. See AGENTS.md before editing.
+
+### Patch 002
+
+Better Auth client and same-origin cookie-preserving proxy routes are available at /api/auth and /api/account/access. The smoke page remains until the auth UI patch. See shared docs/PATCH_002.md.

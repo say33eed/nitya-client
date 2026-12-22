@@ -1,16 +1,25 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { Navbar } from '@/components/navbar';
+import { themeScript } from '@/components/theme-script';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'nitya | smoke test',
+  title: 'nitya | everyday needs, simplified.',
+  icons: { icon: '/brand/icon.svg' },
   robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body>
+        <Navbar />
+        {children}
+      </body>
     </html>
   );
 }

@@ -1,0 +1,306 @@
+/* eslint-disable @next/next/no-location-assign-relative-destination -- Authentication navigation refreshes session state. */
+'use client';
+
+import { useState, type FormEvent } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { Eye, EyeOff, Check, Circle, ShoppingBasket, Store } from 'lucide-react';
+import { Button } from './button';
+import { Dropdown } from './dropdown';
+import { authClient } from '@/lib/auth-client';
+
+type Mode = 'login' | 'register' | 'forgot' | 'reset';
+
+function intendedRoute() {
+  const next = new URLSearchParams(window.location.search).get('next');
+  return next && next.startsWith('/') && !next.startsWith('//') && !next.includes('\\')
+    ? next
+    : '/dashboard';
+}
+
+export function AuthForm({ mode }: { mode: Mode }) {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [photo, setPhoto] = useState('');
+  const [password, setPassword] = useState('');
+  const [role, setRole] = useState<'customer' | 'manager'>('customer');
+  const [visible, setVisible] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const [success, setSuccess] = useState(false);
+  const [attempted, setAttempted] = useState(false);
+  const register = mode === 'register';
+  const recovery = mode === 'forgot' || mode === 'reset';
+  const rules = [
+    { label: '6–128 characters', valid: password.length >= 6 && password.length <= 128 },
+    { label: 'Uppercase letter', valid: /[A-Z]/.test(password) },
+    { label: 'Lowercase letter', valid: /[a-z]/.test(password) },
+  ];
+  const valid = rules.every((rule) => rule.valid);
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setAttempted(true);
+    setMessage('');
+    setSuccess(false);
+    if ((register || mode === 'reset') && !valid) return;
+    setBusy(true);
+    try {
+      if (register) {
+        const result = await authClient.signUp.email({
+          name: name.trim(),
+          email,
+          password,
+          image: photo || undefined,
+          requestedRole: role,
+        });
+        if (result.error) throw new Error(result.error.message || 'Registration failed.');
+        window.location.assign('/login?registered=1');
+      } else if (mode === 'login') {
+        const result = await authClient.signIn.email({ email, password });
+        if (result.error) throw new Error(result.error.message || 'Sign in failed.');
+        window.location.assign(intendedRoute());
+      } else {
+        const token = new URLSearchParams(window.location.search).get('token');
+        if (mode === 'reset' && !token) throw new Error('This reset link is missing or invalid.');
+        const response = await fetch(
+          '/api/auth/' + (mode === 'forgot' ? 'request-password-reset' : 'reset-password'),
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(
+              mode === 'forgot'
+                ? { email, redirectTo: window.location.origin + '/reset-password' }
+                : { token, newPassword: password },
+            ),
+          },
+        );
+        if (!response.ok)
+          throw new Error('Password recovery is unavailable or the link has expired.');
+        setSuccess(true);
+        setMessage(
+          mode === 'forgot'
+            ? 'If your account exists, check your email for a reset link.'
+            : 'Password updated. You can now sign in.',
+        );
+      }
+    } catch (error) {
+      setMessage(
+        error instanceof Error ? error.message : 'Something went wrong. Please try again.',
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function google() {
+    setBusy(true);
+    setMessage('');
+    setSuccess(false);
+    try {
+      const result = await authClient.signIn.social({
+        provider: 'google',
+        ...(register ? { additionalData: { requestedRole: role } } : {}),
+        callbackURL: window.location.origin + intendedRoute(),
+        errorCallbackURL: window.location.origin + '/login?oauthError=1',
+      });
+      if (result.error) throw new Error(result.error.message || 'Google sign in failed.');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Google sign in failed.');
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <main className="auth-layout">
+      <section className="auth-content">
+        <p className="eyebrow">
+          {register ? 'GET STARTED' : recovery ? 'ACCOUNT RECOVERY' : 'WELCOME BACK'}
+        </p>
+        <h1>
+          {register
+            ? 'A fresher everyday.'
+            : mode === 'forgot'
+              ? 'Forgot your password?'
+              : mode === 'reset'
+                ? 'A fresh start.'
+                : 'Good to see you.'}
+        </h1>
+        <p className="muted-text auth-intro">
+          {register
+            ? 'Create your nitya account.'
+            : recovery
+              ? 'Get back to your everyday essentials.'
+              : 'Your everyday essentials are just a few clicks away.'}
+        </p>
+        {register && (
+          <div className="auth-label">
+            Account type
+            <Dropdown
+              label="Account type"
+              value={role}
+              onChange={setRole}
+              options={[
+                { value: 'customer', label: 'Normal User', icon: <ShoppingBasket size={18} /> },
+                { value: 'manager', label: 'Store Manager', icon: <Store size={18} /> },
+              ]}
+            />
+          </div>
+        )}
+        {!recovery && (
+          <>
+            <Button variant="outline" className="auth-wide" disabled={busy} onClick={google}>
+              <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+                <path
+                  fill="#4285F4"
+                  d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5h6.6c3.9-3.6 6.1-8.8 6.1-14.9z"
+                />
+                <path
+                  fill="#34A853"
+                  d="M24 44c5.5 0 10.1-1.8 13.5-4.6l-6.6-5a12.3 12.3 0 0 1-18.3-6.5H5.8v5.2A20 20 0 0 0 24 44z"
+                />
+                <path
+                  fill="#FBBC05"
+                  d="M12.6 27.9a12 12 0 0 1 0-7.8v-5.2H5.8a20 20 0 0 0 0 18.2z"
+                />
+                <path
+                  fill="#EA4335"
+                  d="M24 12c3 0 5.7 1 7.8 3.1l5.8-5.7A19.2 19.2 0 0 0 24 4 20 20 0 0 0 5.8 14.9l6.8 5.2A12 12 0 0 1 24 12z"
+                />
+              </svg>
+              Continue with Google
+            </Button>
+            <div className="auth-divider">or continue with email</div>
+          </>
+        )}
+        <form onSubmit={submit} className="auth-form">
+          {register && (
+            <>
+              <label className="auth-label">
+                Full name
+                <input
+                  className="field"
+                  autoComplete="name"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                />
+              </label>
+            </>
+          )}
+          {mode !== 'reset' && (
+            <label className="auth-label">
+              Email address
+              <input
+                className="field"
+                type="email"
+                autoComplete="email"
+                required
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </label>
+          )}
+          {register && (
+            <label className="auth-label">
+              Photo URL (optional)
+              <input
+                className="field"
+                type="url"
+                placeholder="https://..."
+                value={photo}
+                onChange={(e) => setPhoto(e.target.value)}
+              />
+            </label>
+          )}
+          {mode !== 'forgot' && (
+            <>
+              <label className="auth-label">
+                {mode === 'reset' ? 'New password' : 'Password'}
+                <span className="password-wrap">
+                  <input
+                    className="field"
+                    type={visible ? 'text' : 'password'}
+                    autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                    required
+                    maxLength={128}
+                    aria-invalid={attempted && mode !== 'login' && !valid}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
+                  <button
+                    className="password-toggle"
+                    type="button"
+                    aria-label={visible ? 'Hide password' : 'Show password'}
+                    onClick={() => setVisible(!visible)}
+                  >
+                    {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </span>
+              </label>
+              {mode === 'login' && (
+                <Link className="auth-link auth-forgot" href="/forgot-password">
+                  Forgot password?
+                </Link>
+              )}
+              {(register || mode === 'reset') && (
+                <div className="password-rules">
+                  {rules.map((rule) => (
+                    <span key={rule.label} className={rule.valid ? 'rule-valid' : ''}>
+                      {rule.valid ? <Check size={15} /> : <Circle size={13} />} {rule.label}
+                    </span>
+                  ))}
+                  {attempted && !valid && (
+                    <p className="auth-error">Please meet all password requirements.</p>
+                  )}
+                </div>
+              )}
+            </>
+          )}
+          <Button type="submit" size="lg" loading={busy} className="auth-wide">
+            {register
+              ? 'Create account'
+              : mode === 'forgot'
+                ? 'Send reset link'
+                : mode === 'reset'
+                  ? 'Reset password'
+                  : 'Sign in'}
+          </Button>
+        </form>
+        <p className="auth-footer">
+          {register
+            ? 'Already have an account?'
+            : recovery
+              ? 'Remember your password?'
+              : 'New to nitya?'}{' '}
+          <Link className="auth-link" href={register || recovery ? '/login' : '/register'}>
+            {register || recovery ? 'Sign in' : 'Create an account'}
+          </Link>
+        </p>
+        {message && (
+          <div
+            className={'auth-toast ' + (success ? 'auth-toast-success' : '')}
+            role={success ? 'status' : 'alert'}
+          >
+            <span>{message}</span>
+            <button type="button" aria-label="Dismiss message" onClick={() => setMessage('')}>
+              ×
+            </button>
+          </div>
+        )}
+      </section>
+      <aside className="auth-art">
+        <Image
+          src="/images/auth-groceries.webp"
+          alt="Bangladeshi everyday groceries, rice, lentils, vegetables and fruit"
+          fill
+          sizes="(min-width: 1024px) 50vw, 100vw"
+          priority
+        />
+        <div className="auth-art-caption">
+          <h2>Fresh essentials. Every day.</h2>
+          <p>everyday needs, simplified.</p>
+        </div>
+      </aside>
+    </main>
+  );
+}
