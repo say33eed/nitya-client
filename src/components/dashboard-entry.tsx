@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { authClient } from '@/lib/auth-client';
 import { AdminTransactions } from './dashboard/admin-transactions';
 import { AdminManagers } from './dashboard/admin-managers';
+import { ManagerOverview } from './dashboard/manager-overview';
 import { AdminOverview } from './dashboard/admin-overview';
 import { DashboardShell, WorkspaceTile } from './dashboard/shell';
 
@@ -56,6 +57,8 @@ export function DashboardEntry({ view = 'overview' }: { view?: string }) {
           </header>
           {user.role === 'admin' && user.active === true ? (
             <AdminOverview key={user.id} />
+          ) : user.role === 'manager' && user.active === true && user.storeId ? (
+            <ManagerOverview key={user.id} />
           ) : (
             <div className="workspace-bento">
               <WorkspaceTile hero title="Your workspace">
