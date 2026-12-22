@@ -1,5 +1,6 @@
 'use client';
 import { useState, type FormEvent } from 'react';
+import { CustomerOverview } from './dashboard/customer-overview';
 import { ManagerOrders } from './dashboard/manager-orders';
 import { MyStore } from './dashboard/my-store';
 import { AddProducts } from './dashboard/add-products';
@@ -74,6 +75,8 @@ export function DashboardEntry({ view = 'overview' }: { view?: string }) {
             <AdminOverview key={user.id} />
           ) : user.role === 'manager' && user.active === true && user.storeId ? (
             <ManagerOverview key={user.id} />
+          ) : user.role === 'customer' && user.active === true ? (
+            <CustomerOverview key={user.id} />
           ) : (
             <div className="workspace-bento">
               <WorkspaceTile hero title="Your workspace">

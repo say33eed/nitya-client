@@ -399,3 +399,57 @@
     grid-column: span 2;
   }
 }
+
+.customer-metrics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.customer-metrics .workspace-tile[data-hero='true'] {
+  grid-column: 1 / -1;
+}
+.customer-distribution {
+  display: flex;
+  gap: 3px;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 8px;
+}
+.customer-distribution span {
+  border-radius: 4px;
+}
+.customer-distribution-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 12px;
+  color: var(--secondary-text);
+  margin-top: 12px;
+}
+.customer-recent-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.customer-recent-row:last-child {
+  border-bottom: 0;
+}
+.customer-order-status {
+  text-transform: capitalize;
+}
+@media (max-width: 480px) {
+  .customer-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .customer-metrics .workspace-tile:last-child {
+    grid-column: 1 / -1;
+  }
+  .customer-recent-row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .customer-order-status {
+    grid-column: 2;
+  }
+}
