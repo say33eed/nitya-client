@@ -1,0 +1,162 @@
+'use client';
+import { useEffect, useState } from 'react';
+import { RefreshCw, Package } from 'lucide-react';
+import { Button } from '../button';
+import { money, requestData } from '@/lib/catalogue';
+import './manager-orders.css';
+type Order = {
+  id: string;
+  orderNumber: string;
+  storeName: string;
+  createdAt: string;
+  totalAmount: number;
+  paymentStatus: string;
+  paymentMethod: string;
+  status: string;
+};
+const label = (value: string) =>
+  value.replaceAll('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+export function CustomerOrders() {
+  const [rows, setRows] = useState<Order[] | null>(null);
+  const [revision, setRevision] = useState(0);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [confirm, setConfirm] = useState<Order | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    requestData<Order[]>('/api/customer/orders', { signal: controller.signal })
+      .then((data) => {
+        if (!controller.signal.aborted) setRows(data);
+      })
+      .catch((e) => {
+        if (!controller.signal.aborted)
+          setError(e instanceof Error ? e.message : 'Unable to load orders.');
+      });
+    return () => controller.abort();
+  }, [revision]);
+  function refresh() {
+    setRows(null);
+    setError('');
+    setConfirm(null);
+    setRevision((n) => n + 1);
+  }
+  async function cancel() {
+    if (!confirm || busy) return;
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      await requestData(`/api/customer/orders/${encodeURIComponent(confirm.id)}/cancel`, {
+        method: 'PATCH',
+      });
+      setNotice('Order cancelled successfully.');
+      refresh();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Unable to cancel order.');
+      setConfirm(null);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <>
+      <header className="workspace-heading">
+        <h1>My orders.</h1>
+        <p className="muted-text">Track and manage your purchases.</p>
+      </header>
+      <div className="manager-orders-toolbar">
+        <span>{rows ? `${rows.length} orders` : 'Orders'}</span>
+        <Button variant="outline" disabled={busy} onClick={refresh}>
+          <RefreshCw size={16} /> Refresh
+        </Button>
+      </div>
+      {notice && <p role="status">{notice}</p>}
+      {error && (
+        <p role="alert">
+          {error}{' '}
+          <Button variant="outline" disabled={busy} onClick={refresh}>
+            Retry
+          </Button>
+        </p>
+      )}
+      {!rows && !error && (
+        <div className="manager-orders-panel" aria-busy="true">
+          Loading orders…
+        </div>
+      )}
+      {rows?.length === 0 && (
+        <div className="manager-orders-panel">
+          <Package size={28} />
+          <p>No orders yet.</p>
+        </div>
+      )}
+      {!!rows?.length && (
+        <div className="manager-orders-panel">
+          <table className="manager-orders-table">
+            <thead>
+              <tr>
+                {[
+                  'Order number',
+                  'Store',
+                  'Order date',
+                  'Total amount',
+                  'Payment status',
+                  'Order status',
+                  'Action',
+                ].map((h) => (
+                  <th key={h} scope="col">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((order) => (
+                <tr key={order.id}>
+                  <td data-label="Order number">{order.orderNumber}</td>
+                  <td data-label="Store">{order.storeName}</td>
+                  <td data-label="Order date">
+                    {new Date(order.createdAt).toLocaleDateString('en-GB')}
+                  </td>
+                  <td data-label="Total amount">{money(order.totalAmount)}</td>
+                  <td data-label="Payment status">{label(order.paymentStatus)}</td>
+                  <td data-label="Order status">{label(order.status)}</td>
+                  <td data-label="Action">
+                    {order.status === 'pending' &&
+                    order.paymentStatus === 'unpaid' &&
+                    order.paymentMethod === 'cod' ? (
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        disabled={busy || !!confirm}
+                        onClick={() => setConfirm(order)}
+                      >
+                        Cancel order
+                      </Button>
+                    ) : (
+                      '—'
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {confirm && (
+        <section className="manager-orders-panel" role="group" aria-label="Confirm cancellation">
+          <p>Cancel {confirm.orderNumber}? This cannot be undone.</p>
+          <div className="manager-orders-actions">
+            <Button variant="destructive" loading={busy} onClick={() => void cancel()}>
+              Confirm cancellation
+            </Button>
+            <Button variant="outline" disabled={busy} onClick={() => setConfirm(null)}>
+              Keep order
+            </Button>
+          </div>
+        </section>
+      )}
+    </>
+  );
+}

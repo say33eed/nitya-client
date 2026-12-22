@@ -78,6 +78,12 @@ export function DashboardShell({
             icon: CreditCard,
             selected: view === 'checkout',
           },
+          {
+            label: 'My Orders',
+            href: '/dashboard?view=my-orders',
+            icon: ShoppingBag,
+            selected: view === 'my-orders',
+          },
         ]
       : []),
     {

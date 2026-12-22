@@ -4,6 +4,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ v
   return (
     <DashboardEntry
       view={
+        view === 'my-orders' ||
         view === 'checkout' ||
         view === 'cart' ||
         view === 'profile' ||
