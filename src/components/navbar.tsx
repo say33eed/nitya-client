@@ -2,110 +2,200 @@
 'use client';
 
 import { useState } from 'react';
-import { CircleUserRound, LogOut, UserRound } from 'lucide-react';
+import { ChevronDown, LogOut, Menu, ShoppingCart, UserRound, X } from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 import { authClient } from '@/lib/auth-client';
-import { Button } from './button';
 import { ThemeControl } from './theme';
 
 export function Navbar() {
-  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  return <Navigation key={pathname} pathname={pathname} />;
+}
+
+function Navigation({ pathname }: { pathname: string }) {
+  const [open, setOpen] = useState<'account' | 'mobile' | null>(null);
   const [signingOut, setSigningOut] = useState(false);
   const [failed, setFailed] = useState(false);
-  const { data } = authClient.useSession();
+  const { data, isPending } = authClient.useSession();
+  const user = data?.user;
+  const role =
+    user?.role === 'admin' ? 'Admin' : user?.role === 'manager' ? 'Store manager' : 'Customer';
+  const links = [
+    { href: '/', label: 'Home' },
+    { href: '/shop', label: 'Shop' },
+    ...(user ? [{ href: '/dashboard', label: 'Dashboard' }] : []),
+  ];
+  const active = (href: string) =>
+    href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
+  async function signOut() {
+    if (signingOut) return;
+    setSigningOut(true);
+    setFailed(false);
+    try {
+      const result = await authClient.signOut();
+      if (!result.error) return window.location.assign('/');
+    } catch {
+      /* Allow retry. */
+    }
+    setFailed(true);
+    setSigningOut(false);
+  }
+  const account = user && (
+    <>
+      <div className="nav-account-summary">
+        <strong>{user.name}</strong>
+        <span>{role}</span>
+      </div>
+      <Link className="dropdown-option" href="/dashboard#profile" onClick={() => setOpen(null)}>
+        <UserRound size={18} /> My profile
+      </Link>
+      <button type="button" className="dropdown-option" disabled={signingOut} onClick={signOut}>
+        <LogOut size={18} /> {signingOut ? 'Signing out…' : 'Logout'}
+      </button>
+      {failed && (
+        <p className="auth-error" role="alert">
+          Sign out failed. Try again.
+        </p>
+      )}
+    </>
+  );
   return (
     <header className="nav-shell">
-      <nav className="navbar" aria-label="Main navigation">
-        <Link href="/" className="brand" aria-label="nitya home">
-          <svg viewBox="0 0 44 44" width="36" height="36" aria-hidden="true">
-            <rect width="44" height="44" rx="12" fill="#C5F36B" />
-            <path
-              d="M12 31 V21 A10 10 0 0 1 32 21 V31"
-              fill="none"
-              stroke="#080808"
-              strokeWidth="6"
-              strokeLinecap="round"
-            />
-          </svg>
-          <span>nitya</span>
+      <nav
+        className="navbar nav-complete"
+        aria-label="Main navigation"
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setOpen(null);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape' && open) {
+            e.currentTarget
+              .querySelector<HTMLButtonElement>(
+                open === 'mobile' ? '.nav-mobile-toggle' : '.nav-account-toggle',
+              )
+              ?.focus();
+            setOpen(null);
+          }
+        }}
+      >
+        <Link href="/" className="brand" aria-label="nitya home" onClick={() => setOpen(null)}>
+          <Image src="/brand/icon.svg" width={36} height={36} alt="" /> <span>nitya</span>
         </Link>
-        <Link href="/" className="nav-link">
-          Home
-        </Link>
-        <ThemeControl />
-        {data ? (
-          <>
-            <Link href="/dashboard" className="nav-link">
-              Dashboard
-            </Link>
-            <div
-              className="dropdown"
-              onBlur={(event) => {
-                if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
-              }}
-              onKeyDown={(event) => {
-                if (event.key === 'Escape') {
-                  setOpen(false);
-                  event.currentTarget.querySelector('button')?.focus();
-                }
-              }}
+        <div className="nav-desktop-links">
+          {links.map(({ href, label }) => (
+            <Link
+              key={href}
+              href={href}
+              className="nav-link"
+              aria-current={active(href) ? 'page' : undefined}
+              onClick={() => setOpen(null)}
             >
-              <Button
-                size="icon"
-                variant="outline"
-                aria-label="Account menu"
-                aria-expanded={open}
-                aria-controls="account-actions"
-                onClick={() => setOpen(!open)}
-              >
-                <CircleUserRound size={22} />
-              </Button>
-              <div className="dropdown-menu" hidden={!open} id="account-actions">
-                <Link
-                  className="dropdown-option"
-                  href="/dashboard#profile"
-                  onClick={() => setOpen(false)}
-                >
-                  <UserRound size={17} /> My profile
-                </Link>
+              {label}
+            </Link>
+          ))}
+        </div>
+        <div className="nav-actions">
+          <ThemeControl />
+          <Link
+            href="/cart"
+            className="nav-icon nav-cart"
+            aria-label="Cart, 0 products"
+            onClick={() => setOpen(null)}
+          >
+            <ShoppingCart size={21} />
+            <span className="nav-cart-count" aria-hidden="true">
+              0
+            </span>
+          </Link>
+          <div className="nav-desktop-account">
+            {isPending ? (
+              <span className="nav-session-loading" aria-label="Loading account" role="status" />
+            ) : user ? (
+              <div className="dropdown">
                 <button
                   type="button"
-                  className="dropdown-option"
-                  aria-disabled={signingOut}
-                  onClick={async () => {
-                    if (signingOut) return;
-                    setSigningOut(true);
-                    setFailed(false);
-                    try {
-                      const result = await authClient.signOut();
-                      if (!result.error) return window.location.assign('/');
-                    } catch {
-                      // Keep the session visible so the user can retry.
-                    }
-                    setFailed(true);
-                    setSigningOut(false);
-                  }}
+                  className="nav-icon nav-account-toggle"
+                  aria-label="Account menu"
+                  aria-expanded={open === 'account'}
+                  aria-controls="nav-account-menu"
+                  onClick={() => setOpen(open === 'account' ? null : 'account')}
                 >
-                  <LogOut size={17} /> {signingOut ? 'Signing out...' : 'Sign out'}
+                  {user.image && /^https?:\/\//i.test(user.image) ? (
+                    <Image
+                      src={user.image}
+                      width={30}
+                      height={30}
+                      alt=""
+                      unoptimized
+                      referrerPolicy="no-referrer"
+                    />
+                  ) : (
+                    <UserRound size={21} />
+                  )}
+                  <ChevronDown size={14} />
                 </button>
-                {failed && (
-                  <p className="auth-error" role="alert">
-                    Sign out failed.
-                  </p>
-                )}
+                <div
+                  id="nav-account-menu"
+                  className="dropdown-menu nav-account-menu"
+                  hidden={open !== 'account'}
+                >
+                  {account}
+                </div>
               </div>
-            </div>
-          </>
-        ) : (
-          <>
-            <Link href="/login" className="nav-link">
-              Sign in
+            ) : (
+              <>
+                <Link href="/login" className="nav-link">
+                  Login
+                </Link>
+                <Link href="/register" className="button button-accent">
+                  Register
+                </Link>
+              </>
+            )}
+          </div>
+          <button
+            type="button"
+            className="nav-icon nav-mobile-toggle"
+            aria-label={open === 'mobile' ? 'Close navigation' : 'Open navigation'}
+            aria-expanded={open === 'mobile'}
+            aria-controls="nav-mobile-menu"
+            onClick={() => setOpen(open === 'mobile' ? null : 'mobile')}
+          >
+            {open === 'mobile' ? <X size={23} /> : <Menu size={23} />}
+          </button>
+        </div>
+        <div className="nav-mobile-panel" id="nav-mobile-menu" hidden={open !== 'mobile'}>
+          {links.map(({ href, label }) => (
+            <Link
+              key={href}
+              href={href}
+              className="nav-link"
+              aria-current={active(href) ? 'page' : undefined}
+              onClick={() => setOpen(null)}
+            >
+              {label}
             </Link>
-            <Link href="/register" className="button button-primary button-sm">
-              Register
-            </Link>
-          </>
-        )}
+          ))}
+          {!isPending &&
+            (user ? (
+              account
+            ) : (
+              <div className="nav-mobile-auth">
+                <Link href="/login" className="button button-outline" onClick={() => setOpen(null)}>
+                  Login
+                </Link>
+                <Link
+                  href="/register"
+                  className="button button-accent"
+                  onClick={() => setOpen(null)}
+                >
+                  Register
+                </Link>
+              </div>
+            ))}
+        </div>
       </nav>
     </header>
   );

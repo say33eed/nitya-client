@@ -1,35 +1,30 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { Monitor, Moon, Sun } from 'lucide-react';
-import { Dropdown } from './dropdown';
+import { Moon, Sun } from 'lucide-react';
 
 const key = 'nitya-theme';
 const event = 'nitya-theme-change';
-type Mode = 'light' | 'dark' | 'system';
+let temporary: 'light' | 'dark' | undefined;
 
-function read(): Mode {
+function read(): 'light' | 'dark' {
+  let value: string | null | undefined = temporary;
   try {
-    const value = localStorage.getItem(key);
-    return value === 'light' || value === 'dark' ? value : 'system';
+    value = temporary ?? localStorage.getItem(key);
   } catch {
-    return 'system';
+    /* Storage unavailable. */
   }
-}
-
-function apply(mode: Mode) {
-  document.documentElement.dataset.theme =
-    mode === 'system'
-      ? matchMedia('(prefers-color-scheme: dark)').matches
-        ? 'dark'
-        : 'light'
-      : mode;
+  return value === 'light' || value === 'dark'
+    ? value
+    : matchMedia('(prefers-color-scheme: dark)').matches
+      ? 'dark'
+      : 'light';
 }
 
 function subscribe(notify: () => void) {
   const media = matchMedia('(prefers-color-scheme: dark)');
   const update = () => {
-    apply(read());
+    document.documentElement.dataset.theme = read();
     notify();
   };
   media.addEventListener('change', update);
@@ -43,26 +38,26 @@ function subscribe(notify: () => void) {
 }
 
 export function ThemeControl() {
-  const mode = useSyncExternalStore(subscribe, read, (): Mode => 'system');
+  const mode = useSyncExternalStore(subscribe, read, () => 'light');
   return (
-    <Dropdown<Mode>
-      label="Color theme"
-      compact
-      value={mode}
-      options={[
-        { value: 'system', label: 'System', icon: <Monitor size={18} aria-hidden="true" /> },
-        { value: 'light', label: 'Light', icon: <Sun size={18} aria-hidden="true" /> },
-        { value: 'dark', label: 'Dark', icon: <Moon size={18} aria-hidden="true" /> },
-      ]}
-      onChange={(next) => {
+    <button
+      type="button"
+      className="nav-icon theme-toggle"
+      aria-label={mode === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+      onClick={() => {
+        const next = read() === 'dark' ? 'light' : 'dark';
         try {
           localStorage.setItem(key, next);
+          temporary = undefined;
         } catch {
-          return;
+          temporary = next;
         }
-        apply(next);
+        document.documentElement.dataset.theme = next;
         window.dispatchEvent(new Event(event));
       }}
-    />
+    >
+      <Sun className="theme-sun" size={20} aria-hidden="true" />
+      <Moon className="theme-moon" size={20} aria-hidden="true" />
+    </button>
   );
 }
