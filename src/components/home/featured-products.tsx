@@ -86,29 +86,32 @@ function ProductCard({ product }: { product: Product }) {
     </motion.article>
   );
 }
-export function FeaturedProducts() {
+export function FeaturedProducts({ category }: { category?: string } = {}) {
   const [products, setProducts] = useState<Product[] | null>(null);
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
-    void requestData<Product[]>('/api/products', { signal: controller.signal })
+    void requestData<Product[]>(
+      category ? `/api/products?category=${encodeURIComponent(category)}` : '/api/products',
+      { signal: controller.signal },
+    )
       .then(setProducts)
       .catch(() => {
         if (!controller.signal.aborted) setError(true);
       });
     return () => controller.abort();
-  }, [attempt]);
+  }, [attempt, category]);
   return (
     <section className={styles.section} aria-labelledby="featured-title">
       <header className={styles.heading}>
         <div>
           <p className={styles.kicker}>THE EVERYDAY COLLECTION</p>
-          <h2 id="featured-title">Fresh finds for every day.</h2>
+          <h2 id="featured-title">{category || 'Fresh finds for every day.'}</h2>
           <p className={styles.meta}>Discover groceries for your everyday needs.</p>
         </div>
-        <Link className="button button-outline" href="/shop">
-          View all <ArrowUpRight size={16} />
+        <Link className="button button-outline" href={category ? '/' : '/shop'}>
+          {category ? 'Back to home' : 'View all'} <ArrowUpRight size={16} />
         </Link>
       </header>
       {error ? (
