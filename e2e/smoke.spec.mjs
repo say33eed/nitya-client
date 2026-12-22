@@ -1,13 +1,15 @@
 import { expect, test } from '@playwright/test';
 
-test('the temporary App Router page renders', async ({ page }) => {
+test('the grocery homepage renders', async ({ page }) => {
   const response = await page.goto('/', { waitUntil: 'domcontentloaded' });
   const headers = response.headers();
   expect(headers['x-content-type-options']).toBe('nosniff');
   expect(headers['referrer-policy']).toBe('strict-origin-when-cross-origin');
   expect(headers['x-frame-options']).toBe('DENY');
-  await expect(page.getByRole('heading', { name: 'nitya' })).toBeVisible();
-  await expect(page.getByText('Frontend smoke test')).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: /Freshness starts here|Good food|More time for living/ }),
+  ).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Shop Now' })).toBeVisible();
 });
 
 test('the production rewrite forwards health requests', async ({ request }) => {
@@ -35,24 +37,27 @@ test('auth proxy preserves cookies, origin, query and redirects', async ({ reque
   expect(redirect.headers().location).toBe('https://example.com/complete');
 });
 
-test('theme dropdown uses keyboard, persists theme, and input has neutral focus', async ({
-  page,
-}) => {
+test('theme toggle persists theme and input has neutral focus', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
-  const toggle = page.getByRole('button', { name: /Color theme/ });
-  await toggle.click();
-  await page.getByRole('option', { name: 'Dark' }).click();
+
+  await page.getByRole('button', { name: 'Switch to dark theme' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  const field = page.getByPlaceholder('Your everyday essentials');
-  await field.focus();
-  await expect(field).toHaveCSS('border-top-color', 'rgb(255, 255, 255)');
-  await expect(field).toHaveCSS('outline-style', 'none');
+
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await toggle.focus();
-  await page.keyboard.press('ArrowDown');
-  await expect(page.getByRole('listbox')).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('listbox')).toBeHidden();
-  await expect(page.locator('.navbar')).toHaveCSS('border-top-left-radius', '18px');
+
+  await page.goto('/login');
+  const field = page.getByPlaceholder('you@example.com');
+  await field.focus();
+
+  await expect(field).toBeFocused();
+  await expect(field).toHaveCSS('border-color', 'rgb(255, 255, 255)');
+  await expect(field).toHaveCSS('box-shadow', 'none');
+
+  await page.getByRole('button', { name: 'Switch to light theme' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+
+  await field.focus();
+  await expect(field).toHaveCSS('border-color', 'rgb(8, 8, 8)');
 });
