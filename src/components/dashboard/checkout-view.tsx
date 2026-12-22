@@ -31,33 +31,39 @@ export function CheckoutView({ name, userId }: { name: string; userId: string })
           if (!controller.signal.aborted) setError('Unable to confirm payment. Refresh this page.');
         });
     else
-      void requestData<CartItem[]>('/api/cart', { signal: controller.signal })
-        .then((data) => {
+      void Promise.all([
+        requestData<CartItem[]>('/api/cart', { signal: controller.signal }),
+        requestData<Delivery | null>('/api/checkout/delivery', { signal: controller.signal }),
+      ])
+        .then(([data, savedDelivery]) => {
           if (controller.signal.aborted) return;
-          try {
-            const raw = sessionStorage.getItem(storageKey);
-            if (raw) {
-              const saved = JSON.parse(raw) as Partial<Delivery> | null;
-              if (
-                saved &&
-                typeof saved.name === 'string' &&
-                typeof saved.phone === 'string' &&
-                typeof saved.address === 'string'
-              ) {
-                setDelivery({
-                  name: saved.name.slice(0, 120),
-                  phone: saved.phone.slice(0, 20),
-                  address: saved.address.slice(0, 500),
-                });
+          if (savedDelivery) {
+            setDelivery(savedDelivery);
+          } else
+            try {
+              const raw = sessionStorage.getItem(storageKey);
+              if (raw) {
+                const saved = JSON.parse(raw) as Partial<Delivery> | null;
+                if (
+                  saved &&
+                  typeof saved.name === 'string' &&
+                  typeof saved.phone === 'string' &&
+                  typeof saved.address === 'string'
+                ) {
+                  setDelivery({
+                    name: saved.name.slice(0, 120),
+                    phone: saved.phone.slice(0, 20),
+                    address: saved.address.slice(0, 500),
+                  });
+                }
               }
+            } catch {
+              /* Storage may be unavailable. Checkout still works. */
             }
-          } catch {
-            /* Storage may be unavailable. Checkout still works. */
-          }
           setItems(data);
         })
         .catch(() => {
-          if (!controller.signal.aborted) setError('Unable to load cart. Refresh this page.');
+          if (!controller.signal.aborted) setError('Unable to load checkout. Refresh this page.');
         });
     return () => controller.abort();
   }, [receipt, storageKey]);
@@ -93,9 +99,29 @@ export function CheckoutView({ name, userId }: { name: string; userId: string })
       setBusy(false);
     }
   }
-  function next(event: FormEvent) {
+  async function next(event: FormEvent) {
     event.preventDefault();
-    setStep(2);
+    if (busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      const saved = await requestData<Delivery>('/api/checkout/delivery', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(delivery),
+      });
+      setDelivery(saved);
+      try {
+        sessionStorage.removeItem(storageKey);
+      } catch {
+        /* Storage is optional. */
+      }
+      setStep(2);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to save delivery information.');
+    } finally {
+      setBusy(false);
+    }
   }
   const total =
     (items ?? []).reduce(
@@ -146,6 +172,7 @@ export function CheckoutView({ name, userId }: { name: string; userId: string })
                   <input
                     className="field"
                     required
+                    disabled={busy}
                     maxLength={120}
                     value={delivery.name}
                     onChange={(e) => updateDelivery({ ...delivery, name: e.target.value })}
@@ -157,6 +184,7 @@ export function CheckoutView({ name, userId }: { name: string; userId: string })
                     className="field"
                     type="tel"
                     required
+                    disabled={busy}
                     minLength={7}
                     maxLength={20}
                     value={delivery.phone}
@@ -168,6 +196,7 @@ export function CheckoutView({ name, userId }: { name: string; userId: string })
                   <textarea
                     className="field"
                     required
+                    disabled={busy}
                     minLength={5}
                     maxLength={500}
                     rows={4}
@@ -175,7 +204,7 @@ export function CheckoutView({ name, userId }: { name: string; userId: string })
                     onChange={(e) => updateDelivery({ ...delivery, address: e.target.value })}
                   />
                 </label>
-                <Button type="submit" variant="accent">
+                <Button type="submit" variant="accent" loading={busy}>
                   Continue to payment
                 </Button>
               </form>
