@@ -4,16 +4,25 @@ import { Plus, Check, X } from 'lucide-react';
 import { Button } from '../button';
 import { Dropdown } from '../dropdown';
 import { ProductGallery, type GalleryValue } from './product-gallery';
-import { requestData } from '@/lib/catalogue';
+import { requestData, salePrice, type Product } from '@/lib/catalogue';
 import './add-products.css';
 
 type Options = { categories: string[]; storeName: string };
 const emptyGallery: GalleryValue = { image: '', images: [] };
-export function AddProducts() {
+export type ManagedProduct = Product & { images?: string[] };
+export function AddProducts({
+  product,
+  onSaved,
+  onCancel,
+}: { product?: ManagedProduct; onSaved?: () => void; onCancel?: () => void } = {}) {
   const [options, setOptions] = useState<Options | null>(null);
   const [revision, setRevision] = useState(0);
-  const [gallery, setGallery] = useState(emptyGallery);
-  const [category, setCategory] = useState('');
+  const [gallery, setGallery] = useState<GalleryValue>(() =>
+    product
+      ? { image: product.image, images: product.images?.length ? product.images : [product.image] }
+      : emptyGallery,
+  );
+  const [category, setCategory] = useState(product?.category ?? '');
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -54,9 +63,11 @@ export function AddProducts() {
     setSaving(true);
     try {
       const result = await requestData<{ category: string; storeName: string }>(
-        '/api/manager/products',
+        product
+          ? `/api/manager/products/${encodeURIComponent(product._id)}`
+          : '/api/manager/products',
         {
-          method: 'POST',
+          method: product ? 'PATCH' : 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             ...gallery,
@@ -75,6 +86,10 @@ export function AddProducts() {
         storeName: result.storeName,
         categories: [...new Set([...options.categories, result.category])].sort(),
       });
+      if (product) {
+        onSaved?.();
+        return;
+      }
       form.reset();
       setGallery(emptyGallery);
       setCategory('');
@@ -88,8 +103,8 @@ export function AddProducts() {
   return (
     <>
       <header className="workspace-heading">
-        <h1>Add products.</h1>
-        <p className="muted-text">Grow your store catalogue.</p>
+        <h1>{product ? 'Edit product.' : 'Add products.'}</h1>
+        <p className="muted-text">{product ? product.name : 'Grow your store catalogue.'}</p>
       </header>
       {!options ? (
         <section className="surface product-form-panel">
@@ -124,7 +139,7 @@ export function AddProducts() {
               <input
                 className="field"
                 name="storeName"
-                defaultValue={options.storeName}
+                defaultValue={product?.storeName ?? options.storeName}
                 readOnly={!!options.storeName}
                 required
                 minLength={2}
@@ -137,6 +152,7 @@ export function AddProducts() {
               <input
                 className="field"
                 name="name"
+                defaultValue={product?.name}
                 required
                 minLength={2}
                 maxLength={120}
@@ -175,6 +191,7 @@ export function AddProducts() {
               <textarea
                 className="field"
                 name="description"
+                defaultValue={product?.description}
                 required
                 maxLength={3000}
                 rows={4}
@@ -190,6 +207,7 @@ export function AddProducts() {
                 <input
                   className="field"
                   name="price"
+                  defaultValue={product?.price}
                   type="number"
                   min="0.01"
                   max="1000000"
@@ -203,6 +221,7 @@ export function AddProducts() {
                 <input
                   className="field"
                   name="discountedPrice"
+                  defaultValue={product && product.discount > 0 ? salePrice(product) : undefined}
                   type="number"
                   min="0.01"
                   max="1000000"
@@ -215,6 +234,7 @@ export function AddProducts() {
                 <input
                   className="field"
                   name="unit"
+                  defaultValue={product?.unit}
                   placeholder="1 kg"
                   required
                   maxLength={40}
@@ -226,6 +246,7 @@ export function AddProducts() {
                 <input
                   className="field"
                   name="stock"
+                  defaultValue={product?.stock}
                   type="number"
                   min="0"
                   max="1000000"
@@ -240,8 +261,18 @@ export function AddProducts() {
             {error && <p role="alert">{error}</p>}
             <Button type="submit" variant="accent" size="lg" loading={saving} disabled={uploading}>
               <Plus size={18} />
-              Add product
+              {product ? 'Save changes' : 'Add product'}
             </Button>
+            {product && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={saving || uploading}
+                onClick={onCancel}
+              >
+                Cancel
+              </Button>
+            )}
           </div>
         </form>
       )}

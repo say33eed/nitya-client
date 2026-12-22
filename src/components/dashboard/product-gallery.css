@@ -1,0 +1,44 @@
+.product-gallery {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  min-width: 0;
+}
+.gallery-cover,
+.gallery-thumb {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--muted);
+  aspect-ratio: 4/3;
+}
+.gallery-cover img,
+.gallery-thumb img {
+  object-fit: contain;
+}
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+  gap: 12px;
+}
+.gallery-item {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.gallery-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.gallery-cover {
+  max-width: 560px;
+  width: 100%;
+}
+.gallery-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(140px, 100%), 1fr));
+}

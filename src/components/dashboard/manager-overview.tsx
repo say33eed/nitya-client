@@ -70,7 +70,7 @@ export function ManagerOverview() {
         </Button>
       </div>
       {result === 'error' && <p role="alert">Unable to load overview. Please retry.</p>}
-      <div className="admin-metrics">
+      <div className="admin-metrics manager-metrics">
         {metrics.map(({ key, label, icon: Icon, note }) => (
           <WorkspaceTile key={key} title={label} hero={key === 'revenue'}>
             <div className="workspace-stat">

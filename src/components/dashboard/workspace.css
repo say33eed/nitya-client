@@ -381,3 +381,21 @@
     font-size: 12px;
   }
 }
+
+/* Keep the eight manager metrics balanced at each breakpoint. */
+@media (min-width: 1024px) {
+  .manager-metrics {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .manager-metrics .workspace-tile {
+    grid-column: span 2;
+  }
+  .manager-metrics .workspace-tile[data-hero='true'] {
+    grid-column: span 4;
+  }
+}
+@media (max-width: 1023px) {
+  .manager-metrics .workspace-tile:last-child {
+    grid-column: span 2;
+  }
+}
