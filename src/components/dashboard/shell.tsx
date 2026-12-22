@@ -64,7 +64,14 @@ export function DashboardShell({
         ]
       : []),
     ...(role === 'customer' && active
-      ? [{ label: 'My Cart', href: '/cart', icon: ShoppingCart, selected: false }]
+      ? [
+          {
+            label: 'My Cart',
+            href: '/dashboard?view=cart',
+            icon: ShoppingCart,
+            selected: view === 'cart',
+          },
+        ]
       : []),
     {
       label: 'Profile',

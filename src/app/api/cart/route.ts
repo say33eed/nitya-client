@@ -7,3 +7,10 @@ export function GET(request: NextRequest) {
 export function POST(request: NextRequest) {
   return proxy(request, ['cart']);
 }
+
+export function PATCH(request: NextRequest) {
+  return proxy(request, ['cart']);
+}
+export function DELETE(request: NextRequest) {
+  return proxy(request, ['cart']);
+}

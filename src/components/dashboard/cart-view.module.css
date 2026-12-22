@@ -1,0 +1,143 @@
+.cart {
+  display: grid;
+  gap: 20px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.list {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.item,
+.summary,
+.empty,
+.skeleton {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 18px;
+}
+.item {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: start;
+}
+.image {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 12px;
+  background: var(--muted);
+}
+.info {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.name {
+  font-weight: 500;
+  font-size: 17px;
+}
+.info p {
+  font-size: 14px;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+.stepper span {
+  min-width: 24px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.lineTotal {
+  font-weight: 500;
+  white-space: nowrap;
+}
+.summary {
+  display: grid;
+  gap: 18px;
+  padding: 24px;
+}
+.summary h2,
+.empty h2 {
+  font-size: 20px;
+  font-weight: 500;
+}
+.summary > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.total {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+.total strong {
+  font-size: 26px;
+  font-weight: 500;
+}
+.summary > a {
+  text-align: center;
+}
+.empty {
+  min-height: 240px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 16px;
+}
+.error,
+.warning {
+  color: var(--danger);
+}
+.error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.skeleton {
+  min-height: 180px;
+  color: var(--secondary-text);
+}
+@media (max-width: 850px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 480px) {
+  .item {
+    grid-template-columns: 72px minmax(0, 1fr);
+    padding: 12px;
+    gap: 12px;
+  }
+  .image {
+    width: 72px;
+    height: 72px;
+  }
+  .lineTotal {
+    grid-column: 2;
+  }
+  .summary {
+    padding: 16px;
+  }
+}

@@ -1,5 +1,6 @@
 'use client';
 import { useState, type FormEvent } from 'react';
+import { CartView } from './dashboard/cart-view';
 import { CustomerOverview } from './dashboard/customer-overview';
 import { ManagerOrders } from './dashboard/manager-orders';
 import { MyStore } from './dashboard/my-store';
@@ -41,10 +42,12 @@ export function DashboardEntry({ view = 'overview' }: { view?: string }) {
   const user = data.user;
   return (
     <DashboardShell role={user.role ?? 'customer'} active={user.active === true} view={view}>
-      {view === 'manage-orders' &&
-      user.role === 'manager' &&
-      user.active === true &&
-      user.storeId ? (
+      {view === 'cart' && user.role === 'customer' && user.active === true ? (
+        <CartView key={user.id} />
+      ) : view === 'manage-orders' &&
+        user.role === 'manager' &&
+        user.active === true &&
+        user.storeId ? (
         <ManagerOrders key={user.id} />
       ) : view === 'my-store' && user.role === 'manager' && user.active === true && user.storeId ? (
         <MyStore key={user.id} />
