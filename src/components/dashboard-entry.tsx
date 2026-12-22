@@ -1,5 +1,6 @@
 'use client';
 import { useState, type FormEvent } from 'react';
+import { AddProducts } from './dashboard/add-products';
 import { Button } from './button';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -37,7 +38,12 @@ export function DashboardEntry({ view = 'overview' }: { view?: string }) {
   const user = data.user;
   return (
     <DashboardShell role={user.role ?? 'customer'} active={user.active === true} view={view}>
-      {view === 'profile' ? (
+      {view === 'add-products' &&
+      user.role === 'manager' &&
+      user.active === true &&
+      user.storeId ? (
+        <AddProducts key={user.id} />
+      ) : view === 'profile' ? (
         <Profile key={user.id} user={user} refresh={refetch} />
       ) : view === 'managers' && user.role === 'admin' && user.active === true ? (
         <AdminManagers />
