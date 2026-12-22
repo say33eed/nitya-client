@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { notify } from '@/components/toast';
+import { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '../button';
@@ -13,8 +14,14 @@ export function MyStore() {
   const [editing, setEditing] = useState<ManagedProduct | null>(null);
   const [confirm, setConfirm] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
+  const [error, setErrorState] = useState('');
+  const setError = useCallback((message: string) => {
+    setErrorState(message);
+    if (message) notify('error', message);
+  }, []);
+  const setNotice = useCallback((message: string) => {
+    if (message) notify('success', message);
+  }, []);
   useEffect(() => {
     const controller = new AbortController();
     requestData<ManagedProduct[]>('/api/manager/products/list', { signal: controller.signal })
@@ -26,7 +33,7 @@ export function MyStore() {
           setError(e instanceof Error ? e.message : 'Unable to load products.');
       });
     return () => controller.abort();
-  }, [revision]);
+  }, [revision, setError]);
   function refresh() {
     setRows(null);
     setError('');
@@ -73,7 +80,6 @@ export function MyStore() {
           Add products
         </Link>
       </div>
-      {notice && <p role="status">{notice}</p>}
       {error && (
         <p role="alert">
           {error}{' '}

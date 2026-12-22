@@ -1,5 +1,6 @@
 'use client';
-import { useState } from 'react';
+import { notify } from '@/components/toast';
+import { useCallback, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -19,15 +20,25 @@ import styles from './product-studio.module.css';
 export function ProductStudio({ product }: { product: Product }) {
   const [qty, setQty] = useState(1);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState('');
-  const [failed, setFailed] = useState(false);
+  const setMessage = useCallback((message: string) => {
+    if (message)
+      notify(
+        /^(Added|Password updated|If your account exists|\d+ units added to your cart)/.test(
+          message,
+        )
+          ? 'success'
+          : /^\d+ units added\./.test(message)
+            ? 'warning'
+            : 'error',
+        message,
+      );
+  }, []);
   const [image, setImage] = useState(product.image || '/images/hero/everyday-shopping.webp');
   const price = salePrice(product);
   async function add() {
     if (busy) return;
     setBusy(true);
     setMessage('');
-    setFailed(false);
     try {
       await requestData('/api/cart', {
         method: 'POST',
@@ -37,7 +48,6 @@ export function ProductStudio({ product }: { product: Product }) {
       window.dispatchEvent(new Event('nitya-cart-change'));
       setMessage('Added to your cart.');
     } catch (error) {
-      setFailed(true);
       setMessage(error instanceof Error ? error.message : 'Unable to add product.');
     } finally {
       setBusy(false);
@@ -145,11 +155,6 @@ export function ProductStudio({ product }: { product: Product }) {
                 <ShoppingBag size={18} /> {product.stock < 1 ? 'Unavailable' : 'Add to cart'}
               </Button>
             </div>
-            {message && (
-              <p role={failed ? 'alert' : 'status'}>
-                {message} {!failed && <Link href="/cart">View cart</Link>}
-              </p>
-            )}
           </section>
         </div>
       </div>

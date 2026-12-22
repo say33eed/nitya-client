@@ -2,17 +2,22 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { MapPin } from 'lucide-react';
 import { useAuthPrompt } from './auth-prompt';
 import { authClient } from '@/lib/auth-client';
 
 export function Footer() {
+  const pathname = usePathname();
+  return pathname === '/dashboard' || pathname.startsWith('/dashboard/') ? null : <PublicFooter />;
+}
+function PublicFooter() {
   const { data, isPending, error } = authClient.useSession();
   const openAuth = useAuthPrompt();
   const accountLinks = data?.user
     ? [
         { href: '/dashboard', label: 'Dashboard' },
-        { href: '/dashboard#profile', label: 'My profile' },
+        { href: '/dashboard?view=profile', label: 'My profile' },
       ]
     : [
         { href: '/login', label: 'Sign in' },

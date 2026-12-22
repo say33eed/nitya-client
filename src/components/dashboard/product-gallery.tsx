@@ -1,5 +1,6 @@
 'use client';
-import { useRef, useState } from 'react';
+import { notify } from '@/components/toast';
+import { useCallback, useRef, useState } from 'react';
 import Image from 'next/image';
 import { ArrowLeft, ArrowRight, ImagePlus, Star, X } from 'lucide-react';
 import { Button } from '../button';
@@ -18,7 +19,9 @@ export function ProductGallery({
   onBusyChange?: (busy: boolean) => void;
 }) {
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  const setError = useCallback((message: string) => {
+    if (message) notify('error', message);
+  }, []);
   const input = useRef<HTMLInputElement>(null);
   const gallery = value.images.length ? value.images : value.image ? [value.image] : [];
   function update(images: string[], image = value.image) {
@@ -160,7 +163,6 @@ export function ProductGallery({
         <ImagePlus size={18} />
         {busy ? 'Uploading…' : 'Add images'}
       </Button>
-      {error && <p role="alert">{error}</p>}
     </section>
   );
 }

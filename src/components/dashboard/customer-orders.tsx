@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { notify } from '@/components/toast';
+import { useCallback, useEffect, useState } from 'react';
 import { RefreshCw, Package } from 'lucide-react';
 import { Button } from '../button';
 import { ConfirmationDialog } from './confirmation-dialog';
@@ -20,8 +21,14 @@ const label = (value: string) =>
 export function CustomerOrders() {
   const [rows, setRows] = useState<Order[] | null>(null);
   const [revision, setRevision] = useState(0);
-  const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
+  const [error, setErrorState] = useState('');
+  const setError = useCallback((message: string) => {
+    setErrorState(message);
+    if (message) notify('error', message);
+  }, []);
+  const setNotice = useCallback((message: string) => {
+    if (message) notify('success', message);
+  }, []);
   const [confirm, setConfirm] = useState<Order | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -35,7 +42,7 @@ export function CustomerOrders() {
           setError(e instanceof Error ? e.message : 'Unable to load orders.');
       });
     return () => controller.abort();
-  }, [revision]);
+  }, [revision, setError]);
   function refresh() {
     setRows(null);
     setError('');
@@ -72,7 +79,6 @@ export function CustomerOrders() {
           <RefreshCw size={16} /> Refresh
         </Button>
       </div>
-      {notice && <p role="status">{notice}</p>}
       {error && (
         <p role="alert">
           {error}{' '}

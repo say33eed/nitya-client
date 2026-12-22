@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { notify } from '@/components/toast';
+import { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -11,7 +12,11 @@ import styles from './cart-view.module.css';
 export function CartView() {
   const router = useRouter();
   const [items, setItems] = useState<CartItem[] | null>(null);
-  const [error, setError] = useState('');
+  const [error, setErrorState] = useState('');
+  const setError = useCallback((message: string) => {
+    setErrorState(message);
+    if (message) notify('error', message);
+  }, []);
   const [busy, setBusy] = useState(false);
   const [revision, setRevision] = useState(0);
   useEffect(() => {
@@ -28,7 +33,7 @@ export function CartView() {
           setError(err instanceof Error ? err.message : 'Unable to load cart.');
       });
     return () => controller.abort();
-  }, [revision]);
+  }, [revision, setError]);
   async function change(item: CartItem, quantity?: number) {
     if (busy) return;
     setBusy(true);
@@ -39,6 +44,10 @@ export function CartView() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ productId: item.product._id, quantity }),
       });
+      notify(
+        'success',
+        quantity === undefined ? 'Product removed from cart.' : 'Cart quantity updated.',
+      );
       setItems(await requestData<CartItem[]>('/api/cart'));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to update cart.');

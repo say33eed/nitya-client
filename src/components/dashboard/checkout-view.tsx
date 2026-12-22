@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useState, type FormEvent } from 'react';
+import { notify } from '@/components/toast';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Button } from '@/components/button';
@@ -14,7 +15,11 @@ export function CheckoutView({ name, userId }: { name: string; userId: string })
   const [step, setStep] = useState(1);
   const [method, setMethod] = useState('cod');
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setErrorState] = useState('');
+  const setError = useCallback((message: string) => {
+    setErrorState(message);
+    if (message) notify('error', message);
+  }, []);
   const [state, setState] = useState('');
   const [key, setKey] = useState('');
   useEffect(() => {
@@ -25,6 +30,10 @@ export function CheckoutView({ name, userId }: { name: string; userId: string })
       })
         .then((data) => {
           setState(data.state);
+          if (data.state === 'paid') notify('success', 'Payment successful.');
+          else if (data.state === 'placed') notify('success', 'Order placed successfully.');
+          else if (data.state === 'failed') notify('error', 'Payment failed.');
+          else if (data.state === 'cancelled') notify('warning', 'Payment cancelled.');
           window.dispatchEvent(new Event('nitya-cart-change'));
         })
         .catch(() => {
@@ -66,7 +75,7 @@ export function CheckoutView({ name, userId }: { name: string; userId: string })
           if (!controller.signal.aborted) setError('Unable to load checkout. Refresh this page.');
         });
     return () => controller.abort();
-  }, [receipt, storageKey]);
+  }, [receipt, storageKey, setError]);
   function updateDelivery(value: Delivery) {
     setDelivery(value);
     try {
@@ -92,6 +101,8 @@ export function CheckoutView({ name, userId }: { name: string; userId: string })
         return;
       }
       setState(result.state);
+      if (result.state === 'placed' || result.state === 'paid')
+        notify('success', 'Order placed successfully.');
       window.dispatchEvent(new Event('nitya-cart-change'));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Checkout failed.');
@@ -117,6 +128,7 @@ export function CheckoutView({ name, userId }: { name: string; userId: string })
         /* Storage is optional. */
       }
       setStep(2);
+      notify('success', 'Delivery information saved.');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to save delivery information.');
     } finally {
@@ -165,7 +177,20 @@ export function CheckoutView({ name, userId }: { name: string; userId: string })
         <div className={styles.layout}>
           <div className={styles.summary}>
             {step === 1 ? (
-              <form className="profile-form" onSubmit={next}>
+              <form
+                onInvalid={(event) => {
+                  event.preventDefault();
+                  const field = event.target;
+                  if (
+                    field instanceof HTMLInputElement ||
+                    field instanceof HTMLTextAreaElement ||
+                    field instanceof HTMLSelectElement
+                  )
+                    notify('error', field.validationMessage);
+                }}
+                className="profile-form"
+                onSubmit={next}
+              >
                 <h2>Delivery information</h2>
                 <label className="auth-label">
                   Customer name

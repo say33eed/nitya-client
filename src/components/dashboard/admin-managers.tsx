@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { notify } from '@/components/toast';
+import { useCallback, useEffect, useState } from 'react';
 import { UsersRound } from 'lucide-react';
 import { Button } from '../button';
 import { ConfirmationDialog } from './confirmation-dialog';
@@ -7,8 +8,14 @@ import { requestData } from '@/lib/catalogue';
 type Manager = { id: string; name: string; email: string; active: boolean };
 export function AdminManagers() {
   const [rows, setRows] = useState<Manager[] | null>(null);
-  const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
+  const [error, setErrorState] = useState('');
+  const setError = useCallback((message: string) => {
+    setErrorState(message);
+    if (message) notify('error', message);
+  }, []);
+  const setNotice = useCallback((message: string) => {
+    if (message) notify('success', message);
+  }, []);
   const [revision, setRevision] = useState(0);
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState<Manager | null>(null);
@@ -23,7 +30,7 @@ export function AdminManagers() {
           setError(cause instanceof Error ? cause.message : 'Unable to load managers.');
       });
     return () => controller.abort();
-  }, [revision]);
+  }, [revision, setError]);
   async function update() {
     if (!confirm || busy) return;
     setBusy(true);
@@ -72,7 +79,6 @@ export function AdminManagers() {
           </Button>
         </div>
       )}
-      {notice && <p role="status">{notice}</p>}
       <div className="workspace-tile manager-list">
         {!rows && !error && <p role="status">Loading managers…</p>}
         {rows?.length === 0 && <p>No registered store managers.</p>}

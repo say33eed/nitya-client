@@ -1,7 +1,8 @@
 /* eslint-disable @next/next/no-location-assign-relative-destination -- Authentication navigation refreshes session state. */
 'use client';
+import { notify } from '@/components/toast';
 
-import { useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Eye, EyeOff, Check, Circle, ShoppingBasket, Store } from 'lucide-react';
@@ -37,13 +38,23 @@ export function AuthForm({
   const [role, setRole] = useState<'' | 'customer' | 'manager'>('');
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState(
-    oauthError
-      ? 'Google sign-in could not complete. Choose an account type to register, or return to Sign In if you already have an account.'
-      : '',
-  );
-  const [success, setSuccess] = useState(false);
+  const setMessage = useCallback((message: string) => {
+    if (message)
+      notify(
+        /^(Added|Password updated|If your account exists|\d+ units added to your cart)/.test(
+          message,
+        )
+          ? 'success'
+          : /^\d+ units added\./.test(message)
+            ? 'warning'
+            : 'error',
+        message,
+      );
+  }, []);
   const [attempted, setAttempted] = useState(false);
+  useEffect(() => {
+    if (oauthError) notify('error', 'Google authentication could not complete. Please try again.');
+  }, [oauthError]);
   const register = mode === 'register';
   const recovery = mode === 'forgot' || mode === 'reset';
   const rules = [
@@ -56,12 +67,14 @@ export function AuthForm({
     event.preventDefault();
     setAttempted(true);
     setMessage('');
-    setSuccess(false);
     if (register && !role) {
       setMessage('Choose an account type.');
       return;
     }
-    if ((register || mode === 'reset') && !valid) return;
+    if ((register || mode === 'reset') && !valid) {
+      notify('error', 'Check the password requirements.');
+      return;
+    }
     setBusy(true);
     try {
       if (register) {
@@ -73,12 +86,14 @@ export function AuthForm({
           requestedRole: role,
         });
         if (result.error) throw new Error(result.error.message || 'Registration failed.');
+        notify('success', 'Account created successfully.', true);
         window.location.assign(
           '/login?registered=1&next=' + encodeURIComponent(intendedRoute(next)),
         );
       } else if (mode === 'login') {
         const result = await authClient.signIn.email({ email, password });
         if (result.error) throw new Error(result.error.message || 'Sign in failed.');
+        notify('success', 'Signed in successfully.', true);
         window.location.assign(intendedRoute(next));
       } else {
         const token = new URLSearchParams(window.location.search).get('token');
@@ -97,7 +112,6 @@ export function AuthForm({
         );
         if (!response.ok)
           throw new Error('Password recovery is unavailable or the link has expired.');
-        setSuccess(true);
         setMessage(
           mode === 'forgot'
             ? 'If your account exists, check your email for a reset link.'
@@ -119,13 +133,14 @@ export function AuthForm({
     }
     setBusy(true);
     setMessage('');
-    setSuccess(false);
     try {
+      const destination = new URL(intendedRoute(next), window.location.origin);
+      destination.searchParams.set('nityaGoogle', register ? 'register' : 'login');
       const result = await authClient.signIn.social({
         provider: 'google',
         requestSignUp: register,
         ...(register ? { additionalData: { requestedRole: role } } : {}),
-        callbackURL: window.location.origin + intendedRoute(next),
+        callbackURL: destination.href,
         errorCallbackURL:
           window.location.origin +
           '/register?oauthError=1&next=' +
@@ -206,7 +221,20 @@ export function AuthForm({
             <div className="auth-divider">or continue with email</div>
           </>
         )}
-        <form onSubmit={submit} className="auth-form">
+        <form
+          onInvalid={(event) => {
+            event.preventDefault();
+            const field = event.target;
+            if (
+              field instanceof HTMLInputElement ||
+              field instanceof HTMLTextAreaElement ||
+              field instanceof HTMLSelectElement
+            )
+              notify('error', field.validationMessage);
+          }}
+          onSubmit={submit}
+          className="auth-form"
+        >
           {register && (
             <>
               <label className="auth-label">
@@ -323,17 +351,6 @@ export function AuthForm({
             {register || recovery ? 'Sign in' : 'Create an account'}
           </Link>
         </p>
-        {message && (
-          <div
-            className={'auth-toast ' + (success ? 'auth-toast-success' : '')}
-            role={success ? 'status' : 'alert'}
-          >
-            <span>{message}</span>
-            <button type="button" aria-label="Dismiss message" onClick={() => setMessage('')}>
-              ×
-            </button>
-          </div>
-        )}
       </section>
       <aside className="auth-art">
         <Image

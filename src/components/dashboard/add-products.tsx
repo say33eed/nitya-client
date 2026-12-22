@@ -1,6 +1,7 @@
 'use client';
-import { useEffect, useState, type FormEvent } from 'react';
-import { Plus, Check, X } from 'lucide-react';
+import { notify } from '@/components/toast';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { Plus } from 'lucide-react';
 import { Button } from '../button';
 import { Dropdown } from '../dropdown';
 import { ProductGallery, type GalleryValue } from './product-gallery';
@@ -25,8 +26,14 @@ export function AddProducts({
   const [category, setCategory] = useState(product?.category ?? '');
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
+  const [error, setErrorState] = useState('');
+  const setError = useCallback((message: string) => {
+    setErrorState(message);
+    if (message) notify('error', message);
+  }, []);
+  const setNotice = useCallback((message: string) => {
+    if (message) notify('success', message);
+  }, []);
   useEffect(() => {
     const controller = new AbortController();
     requestData<Options>('/api/manager/products', { signal: controller.signal })
@@ -38,7 +45,7 @@ export function AddProducts({
           setError(e instanceof Error ? e.message : 'Unable to load product options.');
       });
     return () => controller.abort();
-  }, [revision]);
+  }, [revision, setError]);
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (saving || uploading || !options) return;
@@ -125,7 +132,20 @@ export function AddProducts({
           )}
         </section>
       ) : (
-        <form className="product-create" onSubmit={save}>
+        <form
+          onInvalid={(event) => {
+            event.preventDefault();
+            const field = event.target;
+            if (
+              field instanceof HTMLInputElement ||
+              field instanceof HTMLTextAreaElement ||
+              field instanceof HTMLSelectElement
+            )
+              notify('error', field.validationMessage);
+          }}
+          className="product-create"
+          onSubmit={save}
+        >
           <ProductGallery
             value={gallery}
             onChange={setGallery}
@@ -258,7 +278,6 @@ export function AddProducts({
             </div>
           </section>
           <div className="product-submit">
-            {error && <p role="alert">{error}</p>}
             <Button type="submit" variant="accent" size="lg" loading={saving} disabled={uploading}>
               <Plus size={18} />
               {product ? 'Save changes' : 'Add product'}
@@ -275,20 +294,6 @@ export function AddProducts({
             )}
           </div>
         </form>
-      )}
-      {notice && (
-        <div className="auth-toast auth-toast-success" role="status">
-          <Check size={18} />
-          {notice}
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Dismiss notification"
-            onClick={() => setNotice('')}
-          >
-            <X size={16} />
-          </Button>
-        </div>
       )}
     </>
   );

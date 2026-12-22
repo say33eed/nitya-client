@@ -5,6 +5,7 @@ import { Footer } from '@/components/footer';
 import { Navbar } from '@/components/navbar';
 import { themeScript } from '@/components/theme-script';
 import './globals.css';
+import { ToastHost } from '@/components/toast';
 
 export const metadata: Metadata = {
   title: 'nitya | Everyday needs, simplified.',
@@ -20,6 +21,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       </head>
       <body className="site-shell">
         <AuthPromptProvider>
+          <ToastHost />
           <Navbar />
           <div className="site-content">{children}</div>
           <Footer />

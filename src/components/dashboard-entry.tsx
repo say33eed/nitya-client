@@ -1,5 +1,6 @@
 'use client';
-import { Suspense, useState, type FormEvent } from 'react';
+import { notify } from '@/components/toast';
+import { useCallback, Suspense, useState, type FormEvent } from 'react';
 import { CustomerOrders } from './dashboard/customer-orders';
 import { CheckoutView } from './dashboard/checkout-view';
 import { CartView } from './dashboard/cart-view';
@@ -119,8 +120,9 @@ function Profile({
 }) {
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
-  const [saved, setSaved] = useState(false);
+  const setError = useCallback((message: string) => {
+    if (message) notify('error', message);
+  }, []);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -136,7 +138,7 @@ function Profile({
       if (result.error) return setError('Could not save your profile. Please try again.');
       await refresh();
       setEditing(false);
-      setSaved(true);
+      notify('success', 'Profile updated successfully.');
     } catch {
       setError('Could not confirm your changes. Check your connection and try again.');
     } finally {
@@ -166,7 +168,20 @@ function Profile({
         </div>
       </div>
       {editing ? (
-        <form onSubmit={save} className="profile-form">
+        <form
+          onInvalid={(event) => {
+            event.preventDefault();
+            const field = event.target;
+            if (
+              field instanceof HTMLInputElement ||
+              field instanceof HTMLTextAreaElement ||
+              field instanceof HTMLSelectElement
+            )
+              notify('error', field.validationMessage);
+          }}
+          onSubmit={save}
+          className="profile-form"
+        >
           <label className="auth-label">
             Full name
             <input
@@ -189,11 +204,6 @@ function Profile({
               disabled={saving}
             />
           </label>
-          {error && (
-            <p className="auth-error" role="alert">
-              {error}
-            </p>
-          )}
           <div className="flex flex-wrap gap-3">
             <Button type="submit" loading={saving}>
               Save changes
@@ -208,18 +218,12 @@ function Profile({
           <Button
             variant="outline"
             onClick={() => {
-              setSaved(false);
               setError('');
               setEditing(true);
             }}
           >
             Edit profile
           </Button>
-          {saved && (
-            <p role="status" className="mt-3">
-              Profile saved.
-            </p>
-          )}
         </div>
       )}
     </section>

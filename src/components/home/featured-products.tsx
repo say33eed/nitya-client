@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { notify } from '@/components/toast';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useAuthPrompt } from '@/components/auth-prompt';
@@ -14,7 +15,19 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
   const openAuth = useAuthPrompt();
   const { data, isPending } = authClient.useSession();
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState('');
+  const setMessage = useCallback((message: string) => {
+    if (message)
+      notify(
+        /^(Added|Password updated|If your account exists|\d+ units added to your cart)/.test(
+          message,
+        )
+          ? 'success'
+          : /^\d+ units added\./.test(message)
+            ? 'warning'
+            : 'error',
+        message,
+      );
+  }, []);
   const [imageFailed, setImageFailed] = useState(false);
   async function add() {
     if (busy || isPending) return;
@@ -74,15 +87,16 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
       >
         <Plus size={16} /> Add to Cart
       </Button>
-      <p className={styles.feedback} aria-live="polite">
-        {message}
-      </p>
     </Reveal>
   );
 }
 export function FeaturedProducts({ category }: { category?: string } = {}) {
   const [products, setProducts] = useState<Product[] | null>(null);
-  const [error, setError] = useState(false);
+  const [error, setErrorState] = useState(false);
+  const setError = useCallback((failed: boolean) => {
+    setErrorState(failed);
+    if (failed) notify('error', 'Unable to load featured products.');
+  }, []);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
@@ -95,7 +109,7 @@ export function FeaturedProducts({ category }: { category?: string } = {}) {
         if (!controller.signal.aborted) setError(true);
       });
     return () => controller.abort();
-  }, [attempt, category]);
+  }, [attempt, category, setError]);
   return (
     <section className={styles.section} aria-labelledby="featured-title">
       <Reveal as="header" className={styles.heading}>

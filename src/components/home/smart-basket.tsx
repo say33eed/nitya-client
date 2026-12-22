@@ -1,6 +1,7 @@
 'use client';
+import { notify } from '@/components/toast';
 import { Reveal } from '@/components/reveal';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import Image from 'next/image';
 import { useAuthPrompt } from '@/components/auth-prompt';
 import {
@@ -53,7 +54,19 @@ export function SmartBasket() {
   const [days, setDays] = useState('7');
   const [rows, setRows] = useState<Row[]>([]);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState('');
+  const setMessage = useCallback((message: string) => {
+    if (message)
+      notify(
+        /^(Added|Password updated|If your account exists|\d+ units added to your cart)/.test(
+          message,
+        )
+          ? 'success'
+          : /^\d+ units added\./.test(message)
+            ? 'warning'
+            : 'error',
+        message,
+      );
+  }, []);
   const [generated, setGenerated] = useState(false);
   const [cap, setCap] = useState(Infinity);
   const openAuth = useAuthPrompt();
@@ -332,9 +345,6 @@ export function SmartBasket() {
               </Button>
             </>
           )}
-          <p role="status" className={styles.muted}>
-            {message}
-          </p>
           <p className={styles.muted}>
             Suggestions use food groups and available stock, not verified nutrition or seasonal
             data. Quantities are estimates, not a meal plan. Prices exclude delivery.

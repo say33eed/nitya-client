@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-location-assign-relative-destination -- Authentication navigation refreshes session state. */
 'use client';
+import { notify } from '@/components/toast';
 
 import { useEffect, useState } from 'react';
 import { ChevronDown, LogOut, Menu, ShoppingCart, UserRound, X } from 'lucide-react';
@@ -19,7 +20,6 @@ export function Navbar() {
 function Navigation({ pathname }: { pathname: string }) {
   const [open, setOpen] = useState<'account' | 'mobile' | null>(null);
   const [signingOut, setSigningOut] = useState(false);
-  const [failed, setFailed] = useState(false);
   const { data, isPending, error } = authClient.useSession();
   const openAuth = useAuthPrompt();
   const user = data?.user;
@@ -54,14 +54,16 @@ function Navigation({ pathname }: { pathname: string }) {
   async function signOut() {
     if (signingOut) return;
     setSigningOut(true);
-    setFailed(false);
     try {
       const result = await authClient.signOut();
-      if (!result.error) return window.location.assign('/');
+      if (!result.error) {
+        notify('success', 'Signed out successfully.', true);
+        return window.location.assign('/');
+      }
     } catch {
       /* Allow retry. */
     }
-    setFailed(true);
+    notify('error', 'Unable to sign out. Please try again.');
     setSigningOut(false);
   }
   const account = user && (
@@ -70,17 +72,16 @@ function Navigation({ pathname }: { pathname: string }) {
         <strong>{user.name}</strong>
         <span>{role}</span>
       </div>
-      <Link className="dropdown-option" href="/dashboard#profile" onClick={() => setOpen(null)}>
+      <Link
+        className="dropdown-option"
+        href="/dashboard?view=profile"
+        onClick={() => setOpen(null)}
+      >
         <UserRound size={18} /> My profile
       </Link>
       <button type="button" className="dropdown-option" disabled={signingOut} onClick={signOut}>
         <LogOut size={18} /> {signingOut ? 'Signing out…' : 'Logout'}
       </button>
-      {failed && (
-        <p className="auth-error" role="alert">
-          Sign out failed. Try again.
-        </p>
-      )}
     </>
   );
   return (
