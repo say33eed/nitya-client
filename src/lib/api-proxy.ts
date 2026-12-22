@@ -15,6 +15,8 @@ export async function proxy(request: NextRequest, path: string[]) {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   }
+  headers.set('x-forwarded-host', request.nextUrl.host);
+  headers.set('x-forwarded-proto', request.nextUrl.protocol.slice(0, -1));
   try {
     const response = await fetch(target, {
       method: request.method,
@@ -42,9 +44,24 @@ export async function proxy(request: NextRequest, path: string[]) {
     for (const cookie of response.headers.getSetCookie()) outgoing.append('set-cookie', cookie);
     outgoing.set('cache-control', 'no-store');
     return new NextResponse(response.body, { status: response.status, headers: outgoing });
-  } catch {
+  } catch (error) {
+    const cause = error instanceof Error ? error.cause : undefined;
+    const code = cause && typeof cause === 'object' && 'code' in cause ? cause.code : undefined;
+    console.error('API upstream connection failed', {
+      group: path[0],
+      method: request.method,
+      code: typeof code === 'string' && /^[A-Z0-9_]+$/.test(code) ? code : 'UNKNOWN',
+    });
     return NextResponse.json(
-      { error: { message: 'Authentication service unavailable.' } },
+      {
+        error: {
+          code: 'UPSTREAM_UNAVAILABLE',
+          message:
+            path[0] === 'cart'
+              ? 'Cart service temporarily unavailable. Check your cart before trying again.'
+              : 'Service temporarily unavailable. Please try again.',
+        },
+      },
       { status: 503 },
     );
   }

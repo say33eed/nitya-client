@@ -137,6 +137,7 @@ export function SmartBasket() {
     );
   }
   async function add() {
+    if (busy || isPending) return;
     if (!data?.user) {
       openAuth('/');
       return;

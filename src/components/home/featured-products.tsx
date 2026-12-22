@@ -17,6 +17,7 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
   const [message, setMessage] = useState('');
   const [imageFailed, setImageFailed] = useState(false);
   async function add() {
+    if (busy || isPending) return;
     if (!data?.user) {
       openAuth('/');
       return;

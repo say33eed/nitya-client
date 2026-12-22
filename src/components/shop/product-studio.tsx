@@ -24,6 +24,7 @@ export function ProductStudio({ product }: { product: Product }) {
   const [image, setImage] = useState(product.image || '/images/hero/everyday-shopping.webp');
   const price = salePrice(product);
   async function add() {
+    if (busy) return;
     setBusy(true);
     setMessage('');
     setFailed(false);
