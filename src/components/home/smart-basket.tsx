@@ -15,6 +15,7 @@ import {
   Plus,
   X,
 } from 'lucide-react';
+import { Dropdown } from '@/components/dropdown';
 import { Button } from '@/components/button';
 import { authClient } from '@/lib/auth-client';
 import { requestData, money, salePrice, type Product } from '@/lib/catalogue';
@@ -220,46 +221,41 @@ export function SmartBasket() {
             />
           </label>
           <div className={styles.fields}>
-            <label>
-              Household size
-              <select
+            <div className={styles.field}>
+              <span>Household size</span>
+              <Dropdown
+                label="Household size"
                 value={people}
                 disabled={busy}
-                onChange={(e) => {
-                  setPeople(e.target.value);
+                onChange={(v) => {
+                  setPeople(v);
                   reset();
                 }}
-              >
-                {Array.from({ length: 8 }, (_, i) => (
-                  <option key={i} value={i + 1}>
-                    {i + 1} {i === 0 ? 'person' : 'people'}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Shopping period
-              <select
+                options={Array.from({ length: 8 }, (_, i) => ({
+                  value: String(i + 1),
+                  label: `${i + 1} ${i === 0 ? 'person' : 'people'}`,
+                }))}
+              />
+            </div>
+            <div className={styles.field}>
+              <span>Shopping period</span>
+              <Dropdown
+                label="Shopping period"
                 value={days}
                 disabled={busy}
-                onChange={(e) => {
-                  setDays(e.target.value);
+                onChange={(v) => {
+                  setDays(v);
                   reset();
                 }}
-              >
-                {[
-                  [1, '1 day'],
-                  [3, '3 days'],
-                  [7, '1 week'],
-                  [14, '2 weeks'],
-                  [30, '1 month'],
-                ].map(([v, t]) => (
-                  <option key={v} value={v}>
-                    {t}
-                  </option>
-                ))}
-              </select>
-            </label>
+                options={[
+                  { value: '1', label: '1 day' },
+                  { value: '3', label: '3 days' },
+                  { value: '7', label: '1 week' },
+                  { value: '14', label: '2 weeks' },
+                  { value: '30', label: '1 month' },
+                ]}
+              />
+            </div>
           </div>
           <Button variant="accent" disabled={busy} onClick={() => void generate()}>
             <Sparkles size={18} />

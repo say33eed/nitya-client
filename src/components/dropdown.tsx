@@ -11,12 +11,14 @@ export function Dropdown<T extends string>({
   options,
   onChange,
   compact = false,
+  disabled = false,
 }: {
   label: string;
   value: T;
   options: readonly DropdownOption<T>[];
   onChange: (value: T) => void;
   compact?: boolean;
+  disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -54,6 +56,7 @@ export function Dropdown<T extends string>({
       <button
         type="button"
         ref={trigger}
+        disabled={disabled}
         className="dropdown-trigger"
         aria-label={label + ': ' + (selected?.label ?? '')}
         aria-haspopup="listbox"
@@ -72,7 +75,7 @@ export function Dropdown<T extends string>({
         <ChevronDown size={15} aria-hidden="true" />
       </button>
       <div
-        hidden={!open}
+        hidden={!open || disabled}
         className="dropdown-menu"
         id={id}
         role="listbox"
