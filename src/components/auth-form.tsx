@@ -11,14 +11,17 @@ import { authClient } from '@/lib/auth-client';
 
 type Mode = 'login' | 'register' | 'forgot' | 'reset';
 
-function intendedRoute() {
-  const next = new URLSearchParams(window.location.search).get('next');
-  return next && next.startsWith('/') && !next.startsWith('//') && !next.includes('\\')
+function intendedRoute(next?: string) {
+  return next &&
+    next.startsWith('/') &&
+    !next.startsWith('//') &&
+    !next.includes('\\') &&
+    !/[\u0000-\u0020]/.test(next)
     ? next
     : '/dashboard';
 }
 
-export function AuthForm({ mode }: { mode: Mode }) {
+export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [photo, setPhoto] = useState('');
@@ -54,11 +57,13 @@ export function AuthForm({ mode }: { mode: Mode }) {
           requestedRole: role,
         });
         if (result.error) throw new Error(result.error.message || 'Registration failed.');
-        window.location.assign('/login?registered=1');
+        window.location.assign(
+          '/login?registered=1&next=' + encodeURIComponent(intendedRoute(next)),
+        );
       } else if (mode === 'login') {
         const result = await authClient.signIn.email({ email, password });
         if (result.error) throw new Error(result.error.message || 'Sign in failed.');
-        window.location.assign(intendedRoute());
+        window.location.assign(intendedRoute(next));
       } else {
         const token = new URLSearchParams(window.location.search).get('token');
         if (mode === 'reset' && !token) throw new Error('This reset link is missing or invalid.');
@@ -99,7 +104,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
       const result = await authClient.signIn.social({
         provider: 'google',
         ...(register ? { additionalData: { requestedRole: role } } : {}),
-        callbackURL: window.location.origin + intendedRoute(),
+        callbackURL: window.location.origin + intendedRoute(next),
         errorCallbackURL: window.location.origin + '/login?oauthError=1',
       });
       if (result.error) throw new Error(result.error.message || 'Google sign in failed.');
@@ -272,7 +277,13 @@ export function AuthForm({ mode }: { mode: Mode }) {
             : recovery
               ? 'Remember your password?'
               : 'New to nitya?'}{' '}
-          <Link className="auth-link" href={register || recovery ? '/login' : '/register'}>
+          <Link
+            className="auth-link"
+            href={
+              (register || recovery ? '/login' : '/register') +
+              (next ? '?next=' + encodeURIComponent(intendedRoute(next)) : '')
+            }
+          >
             {register || recovery ? 'Sign in' : 'Create an account'}
           </Link>
         </p>

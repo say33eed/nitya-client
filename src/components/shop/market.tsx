@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import Link from 'next/link';
+import { ProtectedLink } from '@/components/auth-prompt';
 import Image from 'next/image';
 import {
   Search,
@@ -100,9 +100,9 @@ function Card({ product: p, index }: { product: Product; index: number }) {
         {p.discount > 0 && <del>{money(p.price)}</del>}
       </div>
       <p className={styles.muted}>{p.stock > 0 ? 'In stock' : 'Out of stock'}</p>
-      <Link className="button button-primary" href={`/shop/${encodeURIComponent(p._id)}`}>
+      <ProtectedLink destination={`/shop/${encodeURIComponent(p._id)}`}>
         View details <ArrowUpRight size={16} />
-      </Link>
+      </ProtectedLink>
     </Reveal>
   );
 }

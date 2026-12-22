@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { AuthPromptProvider } from '@/components/auth-prompt';
 import { Footer } from '@/components/footer';
 import { Navbar } from '@/components/navbar';
 import { themeScript } from '@/components/theme-script';
@@ -18,9 +19,11 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="site-shell">
-        <Navbar />
-        <div className="site-content">{children}</div>
-        <Footer />
+        <AuthPromptProvider>
+          <Navbar />
+          <div className="site-content">{children}</div>
+          <Footer />
+        </AuthPromptProvider>
       </body>
     </html>
   );

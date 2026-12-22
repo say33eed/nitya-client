@@ -3,10 +3,12 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { MapPin } from 'lucide-react';
+import { useAuthPrompt } from './auth-prompt';
 import { authClient } from '@/lib/auth-client';
 
 export function Footer() {
-  const { data, isPending } = authClient.useSession();
+  const { data, isPending, error } = authClient.useSession();
+  const openAuth = useAuthPrompt();
   const accountLinks = data?.user
     ? [
         { href: '/dashboard', label: 'Dashboard' },
@@ -40,7 +42,19 @@ export function Footer() {
                 { href: '/cart', label: 'Cart' },
               ].map(({ href, label }) => (
                 <li key={href}>
-                  <Link href={href}>{label}</Link>
+                  <Link
+                    href={href}
+                    onClick={(event) => {
+                      if (href !== '/cart') return;
+                      if (isPending) event.preventDefault();
+                      else if (!data?.user && !error) {
+                        event.preventDefault();
+                        openAuth('/cart');
+                      }
+                    }}
+                  >
+                    {label}
+                  </Link>
                 </li>
               ))}
             </ul>

@@ -2,7 +2,7 @@
 import { Reveal } from '@/components/reveal';
 import { useState } from 'react';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
+import { useAuthPrompt } from '@/components/auth-prompt';
 import {
   ShoppingBasket,
   HeartPulse,
@@ -56,7 +56,7 @@ export function SmartBasket() {
   const [message, setMessage] = useState('');
   const [generated, setGenerated] = useState(false);
   const [cap, setCap] = useState(Infinity);
-  const router = useRouter();
+  const openAuth = useAuthPrompt();
   const { data, isPending } = authClient.useSession();
   const total = rows.reduce((sum, r) => sum + cents(r.product) * r.quantity, 0);
   const savings = rows.reduce(
@@ -138,7 +138,7 @@ export function SmartBasket() {
   }
   async function add() {
     if (!data?.user) {
-      router.push('/login?next=/');
+      openAuth('/');
       return;
     }
     setBusy(true);

@@ -1,12 +1,14 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { authClient } from '@/lib/auth-client';
 import { requestData, money, salePrice, type CartItem } from '@/lib/catalogue';
 export default function Page() {
-  const { data, isPending } = authClient.useSession();
+  const { data, isPending, error: sessionError } = authClient.useSession();
   const [items, setItems] = useState<CartItem[] | null>(null);
   const [error, setError] = useState(false);
+  const router = useRouter();
   const id = data?.user?.id;
   useEffect(() => {
     if (!id) return;
@@ -18,15 +20,17 @@ export default function Page() {
       });
     return () => controller.abort();
   }, [id]);
+  useEffect(() => {
+    if (!isPending && !id && !sessionError) router.replace('/shop?authNext=%2Fcart');
+  }, [isPending, id, sessionError, router]);
+  if (!isPending && !id && !sessionError) return null;
   return (
     <main className="foundation-preview">
       <h1>My cart</h1>
       {isPending ? (
         <p>Loading…</p>
       ) : !id ? (
-        <Link href="/login?next=/cart" className="button button-primary mt-6">
-          Sign in
-        </Link>
+        <p role="alert">Unable to verify your session. Please try again.</p>
       ) : error ? (
         <p role="alert">Unable to load cart.</p>
       ) : items === null ? (

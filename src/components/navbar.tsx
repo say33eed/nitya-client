@@ -8,6 +8,7 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { authClient } from '@/lib/auth-client';
 import { requestData, type CartItem } from '@/lib/catalogue';
+import { useAuthPrompt } from './auth-prompt';
 import { ThemeControl } from './theme';
 
 export function Navbar() {
@@ -19,7 +20,8 @@ function Navigation({ pathname }: { pathname: string }) {
   const [open, setOpen] = useState<'account' | 'mobile' | null>(null);
   const [signingOut, setSigningOut] = useState(false);
   const [failed, setFailed] = useState(false);
-  const { data, isPending } = authClient.useSession();
+  const { data, isPending, error } = authClient.useSession();
+  const openAuth = useAuthPrompt();
   const user = data?.user;
   const [cartCount, setCartCount] = useState(0);
   const customerId = user?.role === 'customer' ? user.id : undefined;
@@ -122,7 +124,14 @@ function Navigation({ pathname }: { pathname: string }) {
             href="/cart"
             className="nav-icon nav-cart"
             aria-label={`Cart, ${customerId ? cartCount : 0} products`}
-            onClick={() => setOpen(null)}
+            onClick={(event) => {
+              setOpen(null);
+              if (isPending) event.preventDefault();
+              else if (!user && !error) {
+                event.preventDefault();
+                openAuth('/cart');
+              }
+            }}
           >
             <ShoppingCart size={21} />
             <span className="nav-cart-count" aria-hidden="true">

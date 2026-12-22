@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
+import { useAuthPrompt } from '@/components/auth-prompt';
 import { Reveal } from '@/components/reveal';
 import { Plus, ArrowUpRight } from 'lucide-react';
 import { Button } from '@/components/button';
@@ -11,14 +11,14 @@ import { requestData, money, salePrice, type Product } from '@/lib/catalogue';
 import styles from './featured-products.module.css';
 
 function ProductCard({ product, index }: { product: Product; index: number }) {
-  const router = useRouter();
+  const openAuth = useAuthPrompt();
   const { data, isPending } = authClient.useSession();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [imageFailed, setImageFailed] = useState(false);
   async function add() {
     if (!data?.user) {
-      router.push('/login?next=/');
+      openAuth('/');
       return;
     }
     setBusy(true);

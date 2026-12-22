@@ -1,5 +1,5 @@
 import { cookies } from 'next/headers';
-import { redirect, notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
 import { apiOrigin } from '@/config/env.mjs';
 import type { Product } from '@/lib/catalogue';
@@ -23,7 +23,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     );
   }
   if (response.status === 401)
-    redirect(`/login?next=${encodeURIComponent(`/shop/${encodeURIComponent(id)}`)}`);
+    redirect('/shop?authNext=' + encodeURIComponent(`/shop/${encodeURIComponent(id)}`));
   if (response.status === 404) notFound();
   if (!response.ok)
     return (
