@@ -4,8 +4,10 @@ import { ShoppingBag, Clock, PackageCheck, PackageX, RefreshCw, Package } from '
 import { requestData, money } from '@/lib/catalogue';
 import { Button } from '../button';
 import { WorkspaceTile } from './shell';
+import { orderDistribution, type StatusCount, statusLabel } from './order-status';
 
 type Stats = {
+  statusCounts: StatusCount[];
   total: number;
   pending: number;
   completed: number;
@@ -15,7 +17,7 @@ type Stats = {
 const metrics = [
   { key: 'total', label: 'Total orders', icon: ShoppingBag },
   { key: 'pending', label: 'Pending orders', icon: Clock },
-  { key: 'completed', label: 'Completed orders', icon: PackageCheck },
+  { key: 'completed', label: 'Completed orders (delivered)', icon: PackageCheck },
   { key: 'cancelled', label: 'Cancelled orders', icon: PackageX },
 ] as const;
 export function CustomerOverview() {
@@ -33,13 +35,7 @@ export function CustomerOverview() {
     return () => controller.abort();
   }, [revision]);
   const data = result && result !== 'error' ? result : null;
-  const distribution = data
-    ? [
-        { label: 'Completed', value: data.completed, color: '#65a30d' },
-        { label: 'Pending', value: data.pending, color: '#eab308' },
-        { label: 'Cancelled', value: data.cancelled, color: '#ef4444' },
-      ]
-    : [];
+  const distribution = data ? orderDistribution(data.statusCounts) : [];
   return (
     <section
       className="admin-overview"
@@ -124,7 +120,7 @@ export function CustomerOverview() {
                     <p className="muted-text">{money(order.totalAmount)}</p>
                   </div>
                   <span className="manager-status customer-order-status">
-                    {order.status.replaceAll('_', ' ')}
+                    {statusLabel(order.status)}
                   </span>
                 </div>
               ))}

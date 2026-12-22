@@ -14,8 +14,10 @@ import {
 import { requestData, money } from '@/lib/catalogue';
 import { Button } from '../button';
 import { WorkspaceTile } from './shell';
+import { orderDistribution, type StatusCount } from './order-status';
 
 type Stats = {
+  statusCounts: StatusCount[];
   available: number;
   low: number;
   out: number;
@@ -54,13 +56,7 @@ export function ManagerOverview() {
     setRevision((value) => value + 1);
   }
   const data = result && result !== 'error' ? result : null;
-  const distribution = data
-    ? [
-        { label: 'Pending', value: data.pending },
-        { label: 'Delivered', value: data.delivered },
-        { label: 'Other', value: Math.max(0, data.orders - data.pending - data.delivered) },
-      ]
-    : [];
+  const distribution = data ? orderDistribution(data.statusCounts) : [];
   return (
     <section className="admin-overview" aria-label="Store statistics" aria-busy={result === null}>
       <div className="admin-overview-toolbar">

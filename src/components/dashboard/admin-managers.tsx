@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { UsersRound } from 'lucide-react';
 import { Button } from '../button';
+import { ConfirmationDialog } from './confirmation-dialog';
 import { requestData } from '@/lib/catalogue';
 type Manager = { id: string; name: string; email: string; active: boolean };
 export function AdminManagers() {
@@ -110,7 +111,11 @@ export function AdminManagers() {
         )}
       </div>
       {confirm && (
-        <div className="workspace-tile" role="group" aria-label="Confirm manager status change">
+        <ConfirmationDialog
+          label="Confirm manager status change"
+          busy={busy}
+          onClose={() => setConfirm(null)}
+        >
           <h2>
             {confirm.active ? 'Deactivate' : 'Activate'} {confirm.name}?
           </h2>
@@ -131,7 +136,7 @@ export function AdminManagers() {
               Cancel
             </Button>
           </div>
-        </div>
+        </ConfirmationDialog>
       )}
     </section>
   );

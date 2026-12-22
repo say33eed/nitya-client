@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { Button } from '../button';
+import { ConfirmationDialog } from './confirmation-dialog';
 import { Dropdown } from '../dropdown';
 import { money, requestData } from '@/lib/catalogue';
 import './manager-orders.css';
@@ -166,7 +167,11 @@ export function ManagerOrders() {
         </div>
       )}
       {confirm && (
-        <section className="manager-orders-panel" role="group" aria-label="Confirm order status">
+        <ConfirmationDialog
+          label="Confirm order status"
+          busy={busy}
+          onClose={() => setConfirm(null)}
+        >
           <p>
             Update {confirm.orderNumber} to {label(choices[confirm.id] ?? '')}?
           </p>
@@ -178,7 +183,7 @@ export function ManagerOrders() {
               Cancel
             </Button>
           </div>
-        </section>
+        </ConfirmationDialog>
       )}
     </>
   );

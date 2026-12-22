@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { RefreshCw, Package } from 'lucide-react';
 import { Button } from '../button';
+import { ConfirmationDialog } from './confirmation-dialog';
 import { money, requestData } from '@/lib/catalogue';
 import './manager-orders.css';
 type Order = {
@@ -145,7 +146,11 @@ export function CustomerOrders() {
         </div>
       )}
       {confirm && (
-        <section className="manager-orders-panel" role="group" aria-label="Confirm cancellation">
+        <ConfirmationDialog
+          label="Confirm cancellation"
+          busy={busy}
+          onClose={() => setConfirm(null)}
+        >
           <p>Cancel {confirm.orderNumber}? This cannot be undone.</p>
           <div className="manager-orders-actions">
             <Button variant="destructive" loading={busy} onClick={() => void cancel()}>
@@ -155,7 +160,7 @@ export function CustomerOrders() {
               Keep order
             </Button>
           </div>
-        </section>
+        </ConfirmationDialog>
       )}
     </>
   );

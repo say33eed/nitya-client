@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '../button';
+import { ConfirmationDialog } from './confirmation-dialog';
 import { AddProducts, type ManagedProduct } from './add-products';
 import { money, salePrice, requestData } from '@/lib/catalogue';
 import './my-store.css';
@@ -116,7 +117,11 @@ export function MyStore() {
             </div>
             <div className="store-actions">
               {confirm === product._id ? (
-                <>
+                <ConfirmationDialog
+                  label="Confirm product deletion"
+                  busy={busy}
+                  onClose={() => setConfirm(null)}
+                >
                   <p>Delete this product?</p>
                   <Button
                     variant="destructive"
@@ -128,7 +133,7 @@ export function MyStore() {
                   <Button variant="outline" disabled={busy} onClick={() => setConfirm(null)}>
                     Cancel
                   </Button>
-                </>
+                </ConfirmationDialog>
               ) : (
                 <>
                   <Button
