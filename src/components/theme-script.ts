@@ -1,0 +1,1 @@
+export const themeScript = `(()=>{try{const m=localStorage.getItem('nitya-theme');document.documentElement.dataset.theme=m==='dark'||m==='light'?m:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch{}})()`;
