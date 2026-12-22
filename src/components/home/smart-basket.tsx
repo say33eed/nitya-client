@@ -1,4 +1,5 @@
 'use client';
+import { Reveal } from '@/components/reveal';
 import { useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -179,12 +180,12 @@ export function SmartBasket() {
   }
   return (
     <section className={styles.section} aria-labelledby="smart-title">
-      <header className={styles.heading}>
+      <Reveal as="header" className={styles.heading}>
         <p>SMART BASKET</p>
         <h2 id="smart-title">Shop smarter. Live better.</h2>
         <span>Tell us what matters to you. We will build your grocery basket.</span>
-      </header>
-      <div className={styles.layout}>
+      </Reveal>
+      <Reveal className={styles.layout}>
         <div className={styles.panel}>
           <h3>What is your shopping priority?</h3>
           <div className={styles.modes}>
@@ -342,7 +343,7 @@ export function SmartBasket() {
             data. Quantities are estimates, not a meal plan. Prices exclude delivery.
           </p>
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 }

@@ -3,20 +3,19 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { motion, useReducedMotion } from 'motion/react';
+import { Reveal } from '@/components/reveal';
 import { Plus, ArrowUpRight } from 'lucide-react';
 import { Button } from '@/components/button';
 import { authClient } from '@/lib/auth-client';
 import { requestData, money, salePrice, type Product } from '@/lib/catalogue';
 import styles from './featured-products.module.css';
 
-function ProductCard({ product }: { product: Product }) {
+function ProductCard({ product, index }: { product: Product; index: number }) {
   const router = useRouter();
   const { data, isPending } = authClient.useSession();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [imageFailed, setImageFailed] = useState(false);
-  const reduced = useReducedMotion();
   async function add() {
     if (!data?.user) {
       router.push('/login?next=/');
@@ -39,13 +38,7 @@ function ProductCard({ product }: { product: Product }) {
     }
   }
   return (
-    <motion.article
-      className={styles.card}
-      initial={reduced ? false : { opacity: 0, y: 10 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.25 }}
-    >
+    <Reveal as="article" className={styles.card} index={index} lift>
       <div className={styles.media}>
         {!imageFailed && product.image ? (
           <Image
@@ -83,7 +76,7 @@ function ProductCard({ product }: { product: Product }) {
       <p className={styles.feedback} aria-live="polite">
         {message}
       </p>
-    </motion.article>
+    </Reveal>
   );
 }
 export function FeaturedProducts({ category }: { category?: string } = {}) {
@@ -104,7 +97,7 @@ export function FeaturedProducts({ category }: { category?: string } = {}) {
   }, [attempt, category]);
   return (
     <section className={styles.section} aria-labelledby="featured-title">
-      <header className={styles.heading}>
+      <Reveal as="header" className={styles.heading}>
         <div>
           <p className={styles.kicker}>THE EVERYDAY COLLECTION</p>
           <h2 id="featured-title">{category || 'Fresh finds for every day.'}</h2>
@@ -113,7 +106,7 @@ export function FeaturedProducts({ category }: { category?: string } = {}) {
         <Link className="button button-outline" href={category ? '/' : '/shop'}>
           {category ? 'Back to home' : 'View all'} <ArrowUpRight size={16} />
         </Link>
-      </header>
+      </Reveal>
       {error ? (
         <div role="alert" className={styles.state}>
           Products could not be loaded.{' '}
@@ -137,8 +130,8 @@ export function FeaturedProducts({ category }: { category?: string } = {}) {
         <p className={styles.state}>No products are available.</p>
       ) : (
         <div className={styles.grid}>
-          {products.map((product) => (
-            <ProductCard key={product._id} product={product} />
+          {products.map((product, index) => (
+            <ProductCard key={product._id} product={product} index={index} />
           ))}
         </div>
       )}

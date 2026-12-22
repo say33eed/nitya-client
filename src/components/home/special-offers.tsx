@@ -3,22 +3,15 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
+import { Reveal } from '@/components/reveal';
 import { Button } from '@/components/button';
 import { requestData, money, salePrice, type Product } from '@/lib/catalogue';
 import styles from './special-offers.module.css';
 
-function OfferCard({ product }: { product: Product }) {
+function OfferCard({ product, index }: { product: Product; index: number }) {
   const [failed, setFailed] = useState(false);
-  const reduced = useReducedMotion();
   return (
-    <motion.article
-      className={styles.card}
-      initial={reduced ? false : { opacity: 0, y: 10 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.25 }}
-    >
+    <Reveal as="article" className={styles.card} index={index} lift>
       <p className={styles.savings}>SAVE {product.discount}%</p>
       <div className={styles.media}>
         {product.image && !failed ? (
@@ -42,7 +35,7 @@ function OfferCard({ product }: { product: Product }) {
       <Link href="/shop" className="button button-primary">
         Shop Now <ArrowUpRight size={16} aria-hidden="true" />
       </Link>
-    </motion.article>
+    </Reveal>
   );
 }
 
@@ -64,13 +57,13 @@ export function SpecialOffers() {
   }, [attempt]);
   return (
     <section className={styles.section} aria-labelledby="offers-title">
-      <header className={styles.heading}>
+      <Reveal as="header" className={styles.heading}>
         <div>
           <p className={styles.kicker}>EVERYDAY SAVINGS</p>
           <h2 id="offers-title">Fresh deals. Better prices.</h2>
           <p className={styles.meta}>Save more on your everyday essentials.</p>
         </div>
-      </header>
+      </Reveal>
       {error ? (
         <div className={styles.state} role="alert">
           Offers could not be loaded.{' '}
@@ -94,8 +87,8 @@ export function SpecialOffers() {
         <p className={styles.state}>No special offers are available.</p>
       ) : (
         <div className={styles.grid}>
-          {products.map((product) => (
-            <OfferCard key={product._id} product={product} />
+          {products.map((product, index) => (
+            <OfferCard key={product._id} product={product} index={index} />
           ))}
         </div>
       )}

@@ -3,23 +3,17 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight, ShoppingBasket } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
+import { Reveal } from '@/components/reveal';
 import { Button } from '@/components/button';
 import { requestData } from '@/lib/catalogue';
 import styles from './shop-categories.module.css';
 
 type Category = { name: string; count: number; image?: string };
 
-function CategoryTile({ category }: { category: Category }) {
+function CategoryTile({ category, index }: { category: Category; index: number }) {
   const [failed, setFailed] = useState(false);
-  const reduced = useReducedMotion();
   return (
-    <motion.div
-      initial={reduced ? false : { opacity: 0, y: 10 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: reduced ? 0 : 0.25 }}
-    >
+    <Reveal as="div" index={index} lift>
       <Link className={styles.card} href={`/shop?category=${encodeURIComponent(category.name)}`}>
         <div className={styles.media}>
           {category.image && !failed ? (
@@ -43,7 +37,7 @@ function CategoryTile({ category }: { category: Category }) {
           {category.count} {category.count === 1 ? 'product' : 'products'}
         </p>
       </Link>
-    </motion.div>
+    </Reveal>
   );
 }
 
@@ -62,11 +56,11 @@ export function ShopCategories() {
   }, [attempt]);
   return (
     <section className={styles.section} aria-labelledby="categories-title">
-      <header className={styles.heading}>
+      <Reveal as="header" className={styles.heading}>
         <p className={styles.kicker}>EXPLORE THE MARKET</p>
         <h2 id="categories-title">Find your everyday essentials.</h2>
         <p>Everything you need, organized around your everyday life.</p>
-      </header>
+      </Reveal>
       {error ? (
         <div className={styles.state} role="alert">
           Categories could not be loaded.{' '}
@@ -90,8 +84,8 @@ export function ShopCategories() {
         <p className={styles.state}>No categories are available.</p>
       ) : (
         <div className={styles.grid}>
-          {categories.map((category) => (
-            <CategoryTile key={category.name} category={category} />
+          {categories.map((category, index) => (
+            <CategoryTile key={category.name} category={category} index={index} />
           ))}
         </div>
       )}

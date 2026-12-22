@@ -1,7 +1,7 @@
 'use client';
 
 import { Leaf, Wallet, Truck, ShieldCheck } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
+import { Reveal } from '@/components/reveal';
 import styles from './why-choose.module.css';
 
 const benefits = [
@@ -24,30 +24,22 @@ const benefits = [
 ];
 
 export function WhyChoose() {
-  const reduced = useReducedMotion();
   return (
     <section className={styles.section} aria-labelledby="why-choose-title">
-      <header className={styles.heading}>
+      <Reveal as="header" className={styles.heading}>
         <p className={styles.kicker}>THE NITYA DIFFERENCE</p>
         <h2 id="why-choose-title">Why choose nitya?</h2>
         <p className={styles.description}>Everyday needs, simplified.</p>
-      </header>
+      </Reveal>
       <div className={styles.grid}>
         {benefits.map(({ icon: Icon, title, description }, index) => (
-          <motion.article
-            key={title}
-            className={styles.card}
-            initial={reduced ? false : { opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: reduced ? 0 : 0.28, delay: reduced ? 0 : index * 0.06 }}
-          >
+          <Reveal as="article" key={title} className={styles.card} index={index}>
             <span className={styles.icon}>
               <Icon size={26} strokeWidth={1.7} aria-hidden="true" />
             </span>
             <h3>{title}</h3>
             <p className={styles.description}>{description}</p>
-          </motion.article>
+          </Reveal>
         ))}
       </div>
     </section>
