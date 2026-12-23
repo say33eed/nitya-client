@@ -35,6 +35,7 @@ export function AuthForm({
   const [email, setEmail] = useState('');
   const [photo, setPhoto] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmation, setConfirmation] = useState('');
   const [role, setRole] = useState<'' | 'customer' | 'manager'>('');
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -75,6 +76,10 @@ export function AuthForm({
       notify('error', 'Check the password requirements.');
       return;
     }
+    if (mode === 'reset' && password !== confirmation) {
+      notify('error', 'Passwords do not match.');
+      return;
+    }
     setBusy(true);
     try {
       if (register) {
@@ -112,11 +117,12 @@ export function AuthForm({
         );
         if (!response.ok)
           throw new Error('Password recovery is unavailable or the link has expired.');
-        setMessage(
-          mode === 'forgot'
-            ? 'If your account exists, check your email for a reset link.'
-            : 'Password updated. You can now sign in.',
-        );
+        if (mode === 'forgot') {
+          notify('success', 'If your account exists, check your email for a reset link.');
+        } else {
+          notify('success', 'Password updated. You can now sign in.', true);
+          window.location.replace('/login');
+        }
       }
     } catch (error) {
       setMessage(
@@ -300,6 +306,20 @@ export function AuthForm({
                   </button>
                 </span>
               </label>
+              {mode === 'reset' && (
+                <label className="auth-label">
+                  Confirm new password
+                  <input
+                    className="field"
+                    type={visible ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    required
+                    maxLength={128}
+                    value={confirmation}
+                    onChange={(e) => setConfirmation(e.target.value)}
+                  />
+                </label>
+              )}
               {mode === 'login' && (
                 <Link className="auth-link auth-forgot" href="/forgot-password">
                   Forgot password?
