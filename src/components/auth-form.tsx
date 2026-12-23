@@ -66,6 +66,7 @@ export function AuthForm({
   const valid = rules.every((rule) => rule.valid);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
     setAttempted(true);
     setMessage('');
     if (register && !role) {
@@ -115,8 +116,19 @@ export function AuthForm({
             ),
           },
         );
-        if (!response.ok)
-          throw new Error('Password recovery is unavailable or the link has expired.');
+        if (!response.ok) {
+          const error = await response.json().catch(() => null);
+          if (mode === 'reset') {
+            const message = error?.message;
+            if (message === 'Choose a new password different from your current password.') {
+              throw new Error(message);
+            }
+            if (response.status === 400 || response.status === 401) {
+              throw new Error('This reset link is invalid or expired. Request a new link.');
+            }
+          }
+          throw new Error('Password recovery is temporarily unavailable. Please try again.');
+        }
         if (mode === 'forgot') {
           notify('success', 'If your account exists, check your email for a reset link.');
         } else {
@@ -315,6 +327,7 @@ export function AuthForm({
                     autoComplete="new-password"
                     required
                     maxLength={128}
+                    aria-invalid={attempted && password !== confirmation}
                     value={confirmation}
                     onChange={(e) => setConfirmation(e.target.value)}
                   />
@@ -332,6 +345,16 @@ export function AuthForm({
                       {rule.valid ? <Check size={15} /> : <Circle size={13} />} {rule.label}
                     </span>
                   ))}
+                  {mode === 'reset' && (
+                    <span className={confirmation && password === confirmation ? 'rule-valid' : ''}>
+                      {confirmation && password === confirmation ? (
+                        <Check size={15} />
+                      ) : (
+                        <Circle size={13} />
+                      )}{' '}
+                      Passwords match
+                    </span>
+                  )}
                   {attempted && !valid && (
                     <p className="auth-error">Please meet all password requirements.</p>
                   )}
@@ -355,6 +378,11 @@ export function AuthForm({
                   : 'Sign in'}
           </Button>
         </form>
+        {mode === 'reset' && (
+          <Link className="auth-link" href="/forgot-password">
+            Request a new reset link
+          </Link>
+        )}
         <p className="auth-footer">
           {register
             ? 'Already have an account?'
