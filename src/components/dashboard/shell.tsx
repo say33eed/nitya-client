@@ -1,6 +1,7 @@
 'use client';
 import { type ReactNode } from 'react';
 import Link from 'next/link';
+import { IntelligentCart } from '../grocery-assistant';
 import {
   CreditCard,
   ShoppingBag,
@@ -95,11 +96,30 @@ export function DashboardShell({
   return (
     <main className="workspace">
       <aside className="workspace-dock">
-        <nav aria-label="Workspace navigation">
+        <nav
+          aria-label="Workspace navigation"
+          className={role === 'customer' && active ? 'workspace-customer-nav' : undefined}
+        >
           {items.map(({ label, href, icon: Icon, selected }) => (
             <Link
               key={href}
               href={href}
+              onClick={(event) => {
+                if (
+                  event.defaultPrevented ||
+                  event.button !== 0 ||
+                  event.metaKey ||
+                  event.ctrlKey ||
+                  event.shiftKey ||
+                  event.altKey
+                )
+                  return;
+                event.preventDefault();
+                if (!selected) {
+                  window.history.pushState(null, '', href);
+                  window.scrollTo({ top: 0, behavior: 'instant' });
+                }
+              }}
               title={label}
               aria-label={label}
               aria-current={selected ? 'page' : undefined}
@@ -110,6 +130,20 @@ export function DashboardShell({
               <span>{label}</span>
             </Link>
           ))}
+          {role === 'customer' && active && (
+            <button
+              type="button"
+              className="workspace-assistant-trigger"
+              aria-haspopup="dialog"
+              title="Ask AI grocery assistant"
+              onClick={() => window.dispatchEvent(new Event('nitya:open-assistant'))}
+            >
+              <span className="workspace-dock-icon" aria-hidden="true">
+                <IntelligentCart size={24} />
+              </span>
+              <span>Ask AI</span>
+            </button>
+          )}
         </nav>
       </aside>
       <div className="workspace-content">{children}</div>

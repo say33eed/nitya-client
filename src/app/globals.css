@@ -1620,3 +1620,64 @@
     animation: none;
   }
 }
+
+/* Expand to the full header measure at the page origin. */
+.nav-shell {
+  transition:
+    transform 250ms ease-out,
+    padding-inline 350ms ease-out;
+}
+.navbar.nav-complete {
+  transition: max-width 350ms ease-out;
+}
+.nav-shell.nav-at-top .navbar.nav-complete {
+  max-width: 1440px;
+}
+@media (min-width: 768px) {
+  .nav-shell.nav-at-top {
+    padding-inline: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-shell,
+  .navbar.nav-complete {
+    transition: none;
+  }
+}
+
+/* Reserve the document scrollbar even during short loading states. */
+html {
+  scrollbar-gutter: stable;
+}
+.nav-shell.nav-at-top {
+  padding-inline: 12px;
+}
+
+.nav-icon.nav-assistant-trigger {
+  background: var(--accent);
+  color: var(--accent-text);
+  padding-inline: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.nav-icon.nav-assistant-trigger:hover {
+  background: var(--accent-hover);
+}
+@media (max-width: 1199px) {
+  .nav-icon.nav-assistant-trigger {
+    padding-inline: 0;
+    width: 44px;
+  }
+  .nav-assistant-trigger span {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  .navbar:has(.nav-assistant-trigger) .brand span {
+    display: none;
+  }
+  .navbar:has(.nav-assistant-trigger) .nav-actions {
+    gap: 4px;
+  }
+}

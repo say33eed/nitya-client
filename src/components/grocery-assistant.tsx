@@ -1,6 +1,6 @@
 'use client';
-import { useRef, useState, type FormEvent } from 'react';
-import { ArrowUp, Sparkles, X } from 'lucide-react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { ArrowUp, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { authClient } from '@/lib/auth-client';
@@ -20,7 +20,9 @@ export function GroceryAssistant() {
   const path = usePathname();
   const { data, isPending } = authClient.useSession();
   const prompt = useAuthPrompt();
-  if (path !== '/' && !path.startsWith('/shop')) return null;
+  if (path !== '/' && !path.startsWith('/shop') && path !== '/dashboard') return null;
+  if (path === '/dashboard' && (!data?.user || data.user.role !== 'customer' || !data.user.active))
+    return null;
   if (data?.user && data.user.role !== 'customer') return null;
   return (
     <Assistant
@@ -29,6 +31,31 @@ export function GroceryAssistant() {
       pending={isPending}
       signIn={() => prompt(path)}
     />
+  );
+}
+export function IntelligentCart({ size = 28 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 48 48"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M5 12h5l5 20h22l5-15H12" />
+      <circle cx="19" cy="39" r="2.5" fill="currentColor" />
+      <circle cx="34" cy="39" r="2.5" fill="currentColor" />
+      <path
+        d="M28 3l2.8 7.2L38 13l-7.2 2.8L28 23l-2.8-7.2L18 13l7.2-2.8Z"
+        fill="currentColor"
+        stroke="none"
+      />
+      <path d="M40 2v7m-3.5-3.5h7" />
+    </svg>
   );
 }
 function Assistant({
@@ -41,6 +68,18 @@ function Assistant({
   signIn: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const open = () => {
+      if (pending) return;
+      if (!allowed) {
+        signIn();
+        return;
+      }
+      if (dialog.current && !dialog.current.open) dialog.current.showModal();
+    };
+    window.addEventListener('nitya:open-assistant', open);
+    return () => window.removeEventListener('nitya:open-assistant', open);
+  }, [allowed, pending, signIn]);
   const [messages, setMessages] = useState<Message[]>([]);
   const [question, setQuestion] = useState('');
   const [loading, setLoading] = useState(false);
@@ -80,14 +119,6 @@ function Assistant({
   }
   return (
     <>
-      <Button
-        variant="accent"
-        className={styles.launch}
-        disabled={pending}
-        onClick={() => (allowed ? dialog.current?.showModal() : signIn())}
-      >
-        <Sparkles size={20} /> Assistant
-      </Button>
       <dialog
         ref={dialog}
         className={styles.dialog}
@@ -99,7 +130,7 @@ function Assistant({
         <div className={styles.panel}>
           <header className={styles.header}>
             <div className={styles.symbol}>
-              <Sparkles size={24} />
+              <IntelligentCart size={28} />
             </div>
             <div>
               <h2 id="assistant-title">nitya assistant</h2>

@@ -12,6 +12,7 @@ import { AddProducts } from './dashboard/add-products';
 import { Button } from './button';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { authClient } from '@/lib/auth-client';
 import { AdminTransactions } from './dashboard/admin-transactions';
 import { AdminManagers } from './dashboard/admin-managers';
@@ -19,7 +20,23 @@ import { ManagerOverview } from './dashboard/manager-overview';
 import { AdminOverview } from './dashboard/admin-overview';
 import { DashboardShell, WorkspaceTile } from './dashboard/shell';
 
-export function DashboardEntry({ view = 'overview' }: { view?: string }) {
+export function DashboardEntry({ view: initialView = 'overview' }: { view?: string }) {
+  const params = useSearchParams();
+  const requested = params?.get('view') ?? (params ? 'overview' : initialView);
+  const view = [
+    'overview',
+    'my-orders',
+    'checkout',
+    'cart',
+    'profile',
+    'managers',
+    'transactions',
+    'add-products',
+    'my-store',
+    'manage-orders',
+  ].includes(requested)
+    ? requested
+    : 'overview';
   const { data, isPending, error, refetch } = authClient.useSession();
   if (isPending) return <WorkspaceSkeleton view={view} />;
   if (error)

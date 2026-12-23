@@ -31,6 +31,7 @@ import { authClient } from '@/lib/auth-client';
 import { requestData, money, salePrice, type Product, type CartItem } from '@/lib/catalogue';
 import { useAuthPrompt } from './auth-prompt';
 import { ThemeControl } from './theme';
+import { IntelligentCart } from './grocery-assistant';
 import { CategoryIcon } from './category-icon';
 
 export function Navbar() {
@@ -44,6 +45,7 @@ function Navigation({ pathname }: { pathname: string }) {
   const [open, setOpen] = useState<'account' | 'mobile' | 'categories' | 'cart' | null>(null);
   const [mobileCategories, setMobileCategories] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const [atTop, setAtTop] = useState(true);
   const [searchOpen, setSearchOpen] = useState(false);
   const accountTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(accountTimer.current), []);
@@ -52,6 +54,7 @@ function Navigation({ pathname }: { pathname: string }) {
     let previous = Math.max(0, window.scrollY);
     const scroll = () => {
       const y = Math.max(0, window.scrollY);
+      setAtTop(y <= 2);
       if (y <= 80 || open || searchOpen || headerRef.current?.querySelector(':focus-visible')) {
         setHidden(false);
         previous = y;
@@ -61,7 +64,11 @@ function Navigation({ pathname }: { pathname: string }) {
       }
     };
     window.addEventListener('scroll', scroll, { passive: true });
-    return () => window.removeEventListener('scroll', scroll);
+    const frame = window.requestAnimationFrame(scroll);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', scroll);
+    };
   }, [open, searchOpen]);
   useEffect(() => {
     if (!open) return;
@@ -239,7 +246,7 @@ function Navigation({ pathname }: { pathname: string }) {
   return (
     <header
       ref={headerRef}
-      className={`nav-shell${hidden && !open && !searchOpen ? ' nav-hidden' : ''}`}
+      className={`nav-shell${atTop ? ' nav-at-top' : ''}${hidden && !open && !searchOpen ? ' nav-hidden' : ''}`}
       onFocusCapture={() => setHidden(false)}
     >
       <nav
@@ -283,6 +290,23 @@ function Navigation({ pathname }: { pathname: string }) {
         </div>
         <div className="nav-actions">
           <ThemeControl />
+          {shopping && !isPending && (!user || user.role === 'customer') && (
+            <button
+              type="button"
+              className="nav-icon nav-assistant-trigger"
+              aria-label="Ask AI grocery assistant"
+              aria-haspopup="dialog"
+              title="Ask AI"
+              onClick={() => {
+                setOpen(null);
+                setSearchOpen(false);
+                window.dispatchEvent(new Event('nitya:open-assistant'));
+              }}
+            >
+              <IntelligentCart size={24} />
+              <span>Ask AI</span>
+            </button>
+          )}
           {customerId ? (
             <div
               className="nav-cart-root"

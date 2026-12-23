@@ -1,13 +1,6 @@
-.launch {
-  position: fixed;
-  right: max(16px, calc((100vw - 1440px) / 2));
-  bottom: 24px;
-  z-index: 35;
-  box-shadow: 0 4px 24px #0002;
-}
 .dialog {
   position: fixed;
-  inset: auto 20px 20px auto;
+  inset: 20px 20px 20px auto;
   margin: 0;
   width: min(440px, calc(100vw - 40px));
   max-width: none;
@@ -25,7 +18,7 @@
 .panel {
   display: flex;
   flex-direction: column;
-  height: min(650px, calc(100dvh - 40px));
+  height: calc(100dvh - 40px);
   min-height: 0;
 }
 .header {
