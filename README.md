@@ -1,44 +1,70 @@
-# nitya client
+# nitya — Smart Grocery Marketplace
 
-everyday needs, simplified.
+**Everyday needs, simplified.**
 
-Next.js App Router frontend for a Bangladesh-first grocery marketplace. The temporary smoke page at / and the /api/health rewrite are the only application routes in this milestone. Assignment 10 category 07 calls the project GreenBasket. The approved product name is nitya.
+nitya is a full-stack grocery marketplace and delivery platform designed to make everyday shopping easier while giving store managers tools to manage inventory and orders, and administrators a clear view of marketplace operations.
 
-Live URL pending deployment approval.
+## Live project
+
+- Website: [nitya-client.vercel.app](https://nitya-client.vercel.app)
+- API: [nitya-server-j0gx.onrender.com](https://nitya-server-j0gx.onrender.com)
+- Client repository: [nitya-client](https://github.com/say33eed/nitya-client)
+- Server repository: [nitya-server](https://github.com/say33eed/nitya-server)
+
+## Key features
+
+- **Marketplace:** Featured products, special offers, category browsing, advanced search, filtering, sorting, pagination and detailed product views.
+- **Smart shopping:** Smart Basket recommendations and a catalogue-aware Google Gemini assistant for meal ideas, weekly shopping lists, alternatives and quantity guidance.
+- **Customer workspace:** Live cart totals, delivery information, checkout, order tracking, cancellation and profile management.
+- **Payments:** Cash on delivery and SSLCommerz sandbox checkout, with payment callbacks and transaction records.
+- **Store manager workspace:** Store-scoped inventory, image uploads, product creation, editing and deletion, order management and sales analytics.
+- **Admin workspace:** Dynamic marketplace statistics, manager activation and deactivation, payment transaction filtering and profile management.
+- **Authentication:** Better Auth, email/password and Google sign-in, password recovery and role-based authorization.
+- **User experience:** Responsive layouts, light and dark themes, consistent product cards, charts, loading indicators, skeletons, contextual empty states and custom error pages.
+
+## Architecture
+
+The Next.js client communicates with the Express API through a same-origin proxy. MongoDB stores application data and supports aggregation-based dashboard analytics. Authentication and authorization are enforced on the server. Cloudinary hosts product images, Gmail API supports password recovery, and Gemini requests are handled by the backend. Secrets are configured through environment variables rather than exposed to browsers.
+
+## Client npm packages
+
+| Package                                                         | Purpose                      |
+| --------------------------------------------------------------- | ---------------------------- |
+| `next`, `react`, `react-dom`                                    | Application framework and UI |
+| `better-auth`                                                   | Authentication client        |
+| `lucide-react`                                                  | Interface icons              |
+| `motion`                                                        | UI animation                 |
+| `zod`                                                           | Schema validation            |
+| `tailwindcss`, `@tailwindcss/postcss`, `postcss`                | Styling and CSS processing   |
+| `typescript`, `@types/node`, `@types/react`, `@types/react-dom` | Type checking                |
+| `eslint`, `eslint-config-next`, `prettier`                      | Code quality and formatting  |
+| `vitest`, `@playwright/test`                                    | Testing tools                |
 
 ## Local development
 
-Use Node 24 and npm 11. On Windows open nitya.code-workspace to keep caches on D:. From this repository run the following commands, skipping npm ci when dependencies are already installed.
+Requires Node.js 24.x and npm 11 or later. Start the server using its repository instructions first.
 
-```powershell
-npm.cmd ci
-npm.cmd run dev
+```bash
+git clone https://github.com/say33eed/nitya-client.git
+cd nitya-client
+npm ci
 ```
 
-Open http://127.0.0.1:3000. Start nitya-server on port 4000 for /api/health. To override API_ORIGIN, copy .env.example to .env.local and use a bare origin without a trailing slash. Rebuild after changes.
+Create `.env.local` from `.env.example` and configure:
 
-Run npm.cmd run lint, npm.cmd run typecheck, npm.cmd test and npm.cmd run build. Production builds and startup both require API_ORIGIN. In PowerShell set $env:API_ORIGIN = 'http://127.0.0.1:4000' for the real local API before npm.cmd run build and keep it set for npm.cmd start. Rebuild whenever the origin changes. Tests use Node 24 and the same test cases are configured for Vitest.
-
-## Packages and layout
-
-Next.js, React, React DOM, Zod, Lucide React, Tailwind CSS and PostCSS. src/app holds layout, global CSS and smoke page. src/config contains validation. tests covers configuration and e2e holds Playwright checks. TypeScript and ESLint are local dev tools. See package.json and package-lock.json for exact versions.
-
-## Quality checks
-
-Run npm.cmd run test:vitest and npm.cmd run format:check after npm.cmd ci. Use npm.cmd run format to apply formatting.
-
-Install the headless Chromium shell once with npm.cmd exec -- playwright install chromium --only-shell. For browser tests use the isolated fixture instead. Leave ports 3417 and 4417 free.
-
-```powershell
-$env:API_ORIGIN = 'http://127.0.0.1:4417'
-npm.cmd run build
-npm.cmd run test:e2e
+```dotenv
+API_ORIGIN=http://127.0.0.1:4000
 ```
 
-Restore the real API origin and rebuild before normal use. On Vercel supply a bare HTTPS API_ORIGIN. Responses disable MIME sniffing and framing and limit cross-origin referrers to the origin on secure requests.
+```bash
+npm run dev
+```
 
-Never commit local environment files, generated builds or secrets. See AGENTS.md before editing.
+Open [http://localhost:3000](http://localhost:3000).
 
-### Patch 002
+```bash
+npm run lint
+npm run build
+```
 
-Better Auth client and same-origin cookie-preserving proxy routes are available at /api/auth and /api/account/access. The smoke page remains until the auth UI patch. See shared docs/PATCH_002.md.
+The client is deployed on Vercel with `API_ORIGIN` pointing to the deployed API.
