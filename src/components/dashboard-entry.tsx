@@ -21,7 +21,7 @@ import { DashboardShell, WorkspaceTile } from './dashboard/shell';
 
 export function DashboardEntry({ view = 'overview' }: { view?: string }) {
   const { data, isPending, error, refetch } = authClient.useSession();
-  if (isPending) return <WorkspaceSkeleton />;
+  if (isPending) return <WorkspaceSkeleton view={view} />;
   if (error)
     return (
       <main className="workspace-loading">

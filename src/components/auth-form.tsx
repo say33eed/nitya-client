@@ -39,6 +39,8 @@ export function AuthForm({
   const [role, setRole] = useState<'' | 'customer' | 'manager'>('');
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [googleBusy, setGoogleBusy] = useState(false);
+  const [artPending, setArtPending] = useState(true);
   const setMessage = useCallback((message: string) => {
     if (message)
       notify(
@@ -66,7 +68,7 @@ export function AuthForm({
   const valid = rules.every((rule) => rule.valid);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || googleBusy) return;
     setAttempted(true);
     setMessage('');
     if (register && !role) {
@@ -145,11 +147,12 @@ export function AuthForm({
     }
   }
   async function google() {
+    if (busy || googleBusy) return;
     if (register && !role) {
       setMessage('Choose an account type.');
       return;
     }
-    setBusy(true);
+    setGoogleBusy(true);
     setMessage('');
     try {
       const destination = new URL(intendedRoute(next), window.location.origin);
@@ -168,7 +171,7 @@ export function AuthForm({
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Google sign in failed.');
     } finally {
-      setBusy(false);
+      setGoogleBusy(false);
     }
   }
   return (
@@ -213,10 +216,17 @@ export function AuthForm({
             <Button
               variant="outline"
               className="auth-wide"
+              loading={googleBusy}
               disabled={busy || (register && !role)}
               onClick={google}
             >
-              <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+              <svg
+                style={googleBusy ? { display: 'none' } : undefined}
+                width="20"
+                height="20"
+                viewBox="0 0 48 48"
+                aria-hidden="true"
+              >
                 <path
                   fill="#4285F4"
                   d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5h6.6c3.9-3.6 6.1-8.8 6.1-14.9z"
@@ -366,7 +376,7 @@ export function AuthForm({
             type="submit"
             size="lg"
             loading={busy}
-            disabled={register && !role}
+            disabled={googleBusy || (register && !role)}
             className="auth-wide"
           >
             {register
@@ -401,12 +411,17 @@ export function AuthForm({
         </p>
       </section>
       <aside className="auth-art">
+        {artPending && (
+          <span className="nitya-image-placeholder nitya-skeleton" aria-hidden="true" />
+        )}
         <Image
           src="/images/auth-groceries.webp"
           alt="Bangladeshi everyday groceries, rice, lentils, vegetables and fruit"
           fill
           sizes="(min-width: 1024px) 50vw, 100vw"
           priority
+          onLoad={() => setArtPending(false)}
+          onError={() => setArtPending(false)}
         />
         <div className="auth-art-caption">
           <h2>Fresh essentials. Every day.</h2>

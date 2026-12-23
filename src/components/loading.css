@@ -138,3 +138,20 @@
   width: 100vw;
   right: auto;
 }
+
+html:not([data-nitya-startup='show']) .nitya-brand-loading {
+  display: none !important;
+}
+
+.nitya-image-placeholder {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.nitya-hero-placeholder {
+  background-color: #25291f;
+  background-image: linear-gradient(100deg, transparent 20%, #ffffff12 50%, transparent 80%);
+}

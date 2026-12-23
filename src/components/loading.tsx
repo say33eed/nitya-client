@@ -120,23 +120,42 @@ export function CartSkeleton({ checkout = false }: { checkout?: boolean }) {
     </div>
   );
 }
-export function WorkspaceSkeleton() {
+export function WorkspaceSkeleton({ view = 'overview' }: { view?: string }) {
   return (
     <main className="workspace" role="status" aria-label="Loading workspace" aria-busy="true">
       <div className="workspace-content">
         <Skeleton width="min(65%, 320px)" height={34} />
-        <div className="admin-metrics">
-          {Array.from({ length: 4 }, (_, i) => (
-            <div className="workspace-tile nitya-loading-stack" key={i}>
-              <Skeleton width="65%" />
-              <Skeleton width={36} height={36} />
-              <Skeleton width="45%" height={36} />
+        {view === 'cart' || view === 'checkout' ? (
+          <CartSkeleton checkout={view === 'checkout'} />
+        ) : view === 'add-products' ? (
+          <div className="workspace-tile">
+            <FormSkeleton />
+          </div>
+        ) : view === 'profile' ? (
+          <div className="surface profile-card nitya-loading-stack">
+            <Skeleton width={72} height={72} />
+            <Skeleton width="45%" height={24} />
+            <Skeleton width="65%" />
+            <Skeleton width={140} height={44} />
+          </div>
+        ) : view !== 'overview' ? (
+          <RecordSkeleton />
+        ) : (
+          <>
+            <div className="admin-metrics">
+              {Array.from({ length: 4 }, (_, i) => (
+                <div className="workspace-tile nitya-loading-stack" key={i}>
+                  <Skeleton width="65%" />
+                  <Skeleton width={36} height={36} />
+                  <Skeleton width="45%" height={36} />
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-        <div className="workspace-tile">
-          <ChartSkeleton />
-        </div>
+            <div className="workspace-tile">
+              <ChartSkeleton />
+            </div>
+          </>
+        )}
       </div>
       <div className="workspace-dock nitya-loading-dock" aria-hidden="true">
         {Array.from({ length: 4 }, (_, i) => (
@@ -203,5 +222,62 @@ export function BrandLoading() {
       <p>Everyday needs, simplified.</p>
       <span className="nitya-loading-progress" aria-hidden="true" />
     </div>
+  );
+}
+
+export function AuthSkeleton({ mode }: { mode: 'login' | 'register' | 'forgot' | 'reset' }) {
+  const register = mode === 'register';
+  const social = register || mode === 'login';
+  const fields = register ? 4 : mode === 'forgot' ? 1 : 2;
+  return (
+    <main
+      className="auth-layout"
+      role="status"
+      aria-label="Loading authentication"
+      aria-busy="true"
+    >
+      <section className="auth-content">
+        <Skeleton width="30%" height={12} />
+        <Skeleton width="90%" height={52} style={{ marginTop: 12 }} />
+        <div className="auth-intro">
+          <Skeleton width="85%" />
+        </div>
+        {register && (
+          <div className="auth-label">
+            <Skeleton width="30%" />
+            <Skeleton height={48} />
+          </div>
+        )}
+        {social && (
+          <>
+            <Skeleton height={44} style={{ borderRadius: 999, marginTop: 12 }} />
+            <div className="auth-divider">
+              <Skeleton width={120} height={12} />
+            </div>
+          </>
+        )}
+        <div className="auth-form">
+          {Array.from({ length: fields }, (_, i) => (
+            <div className="auth-label" key={i}>
+              <Skeleton width="30%" height={12} />
+              <Skeleton height={48} />
+            </div>
+          ))}
+          {mode === 'login' && <Skeleton width="35%" />}
+          {(register || mode === 'reset') && (
+            <div className="nitya-loading-stack">
+              <Skeleton width="55%" />
+              <Skeleton width="48%" />
+              <Skeleton width="50%" />
+            </div>
+          )}
+          <Skeleton height={52} style={{ borderRadius: 999 }} />
+        </div>
+        <div className="auth-footer">
+          <Skeleton width="65%" style={{ marginInline: 'auto' }} />
+        </div>
+      </section>
+      <aside className="auth-art nitya-skeleton" />
+    </main>
   );
 }

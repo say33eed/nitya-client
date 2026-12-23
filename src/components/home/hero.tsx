@@ -34,6 +34,7 @@ const interval = 3000;
 
 export function Hero() {
   const [active, setActive] = useState(0);
+  const [settledImages, setSettledImages] = useState<string[]>([]);
   const [playing, setPlaying] = useState(true);
   const reduced = useReducedMotion();
   const touch = useRef<number | null>(null);
@@ -108,12 +109,28 @@ export function Hero() {
               }}
               aria-hidden={active !== index}
             >
+              {!settledImages.includes(item.image) && (
+                <span
+                  className="nitya-image-placeholder nitya-skeleton nitya-hero-placeholder"
+                  aria-hidden="true"
+                />
+              )}
               <Image
                 src={`/images/hero/${item.image}.webp`}
                 alt={item.alt}
                 fill
                 sizes="(min-width: 1024px) 50vw, 100vw"
                 loading="eager"
+                onLoad={() =>
+                  setSettledImages((previous) =>
+                    previous.includes(item.image) ? previous : [...previous, item.image],
+                  )
+                }
+                onError={() =>
+                  setSettledImages((previous) =>
+                    previous.includes(item.image) ? previous : [...previous, item.image],
+                  )
+                }
               />
             </motion.div>
           ))}

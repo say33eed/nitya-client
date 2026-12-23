@@ -12,7 +12,6 @@ import {
   UsersRound,
   ReceiptText,
 } from 'lucide-react';
-import './workspace.css';
 export function DashboardShell({
   role,
   active,
