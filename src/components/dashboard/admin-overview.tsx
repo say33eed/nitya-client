@@ -1,4 +1,5 @@
 'use client';
+import { ChartSkeleton } from '@/components/loading';
 import { useEffect, useState } from 'react';
 import {
   UsersRound,
@@ -79,7 +80,7 @@ export function AdminOverview() {
               </span>
               {result === null ? (
                 <span
-                  className="admin-stat-skeleton"
+                  className="admin-stat-skeleton nitya-skeleton"
                   role="status"
                   aria-label="Loading statistic"
                 />
@@ -116,10 +117,10 @@ export function AdminOverview() {
               ))}
             </div>
           )
+        ) : result === null ? (
+          <ChartSkeleton />
         ) : (
-          <p className="muted-text">
-            {result === null ? 'Loading order distribution…' : 'Order distribution unavailable.'}
-          </p>
+          <p className="muted-text">Order distribution unavailable.</p>
         )}
       </WorkspaceTile>
     </section>

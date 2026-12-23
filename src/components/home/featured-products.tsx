@@ -1,4 +1,5 @@
 'use client';
+import { CardSkeleton } from '@/components/loading';
 import { notify } from '@/components/toast';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -138,7 +139,7 @@ export function FeaturedProducts({ category }: { category?: string } = {}) {
       ) : products === null ? (
         <div className={styles.grid} role="status" aria-label="Loading products">
           {Array.from({ length: 8 }, (_, i) => (
-            <div key={i} className={styles.skeleton} />
+            <CardSkeleton key={i} card={styles.card} media={styles.media} kind="product" />
           ))}
         </div>
       ) : products.length === 0 ? (

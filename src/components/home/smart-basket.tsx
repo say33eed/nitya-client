@@ -1,4 +1,5 @@
 'use client';
+import { RecordSkeleton } from '@/components/loading';
 import { notify } from '@/components/toast';
 import { Reveal } from '@/components/reveal';
 import { useCallback, useState } from 'react';
@@ -271,14 +272,21 @@ export function SmartBasket() {
               />
             </div>
           </div>
-          <Button variant="accent" disabled={busy} onClick={() => void generate()}>
+          <Button
+            variant="accent"
+            loading={busy && !generated}
+            disabled={busy}
+            onClick={() => void generate()}
+          >
             <Sparkles size={18} />
             {generated ? 'Regenerate basket' : 'Generate Smart Basket'}
           </Button>
         </div>
         <div className={styles.panel}>
           <h3>Your suggested basket</h3>
-          {!generated ? (
+          {busy && !generated ? (
+            <RecordSkeleton count={3} label="Generating basket" />
+          ) : !generated ? (
             <p className={styles.muted}>
               Choose your priorities to discover a basket from available groceries.
             </p>
@@ -339,7 +347,12 @@ export function SmartBasket() {
                   </div>
                 ))}
               </div>
-              <Button variant="primary" disabled={busy || isPending} onClick={() => void add()}>
+              <Button
+                variant="primary"
+                loading={busy && generated}
+                disabled={busy || isPending}
+                onClick={() => void add()}
+              >
                 <ShoppingBasket size={18} />
                 Add entire basket to cart
               </Button>

@@ -1,4 +1,5 @@
 'use client';
+import { WorkspaceSkeleton, CartSkeleton } from '@/components/loading';
 import { notify } from '@/components/toast';
 import { useCallback, Suspense, useState, type FormEvent } from 'react';
 import { CustomerOrders } from './dashboard/customer-orders';
@@ -20,12 +21,7 @@ import { DashboardShell, WorkspaceTile } from './dashboard/shell';
 
 export function DashboardEntry({ view = 'overview' }: { view?: string }) {
   const { data, isPending, error, refetch } = authClient.useSession();
-  if (isPending)
-    return (
-      <main className="workspace-loading" aria-busy="true">
-        Loading workspace…
-      </main>
-    );
+  if (isPending) return <WorkspaceSkeleton />;
   if (error)
     return (
       <main className="workspace-loading">
@@ -48,7 +44,7 @@ export function DashboardEntry({ view = 'overview' }: { view?: string }) {
       {view === 'my-orders' && user.role === 'customer' && user.active === true ? (
         <CustomerOrders key={user.id} />
       ) : view === 'checkout' && user.role === 'customer' && user.active === true ? (
-        <Suspense fallback={<p>Loading checkout…</p>}>
+        <Suspense fallback={<CartSkeleton checkout />}>
           <CheckoutView key={user.id} name={user.name} userId={user.id} />
         </Suspense>
       ) : view === 'cart' && user.role === 'customer' && user.active === true ? (

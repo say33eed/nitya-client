@@ -1,4 +1,5 @@
 'use client';
+import { FormSkeleton } from '@/components/loading';
 import { notify } from '@/components/toast';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Plus } from 'lucide-react';
@@ -128,7 +129,7 @@ export function AddProducts({
               </Button>
             </>
           ) : (
-            <p aria-busy="true">Loading product options…</p>
+            <FormSkeleton />
           )}
         </section>
       ) : (

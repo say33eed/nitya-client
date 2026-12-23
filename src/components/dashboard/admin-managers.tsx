@@ -1,4 +1,5 @@
 'use client';
+import { RecordSkeleton } from '@/components/loading';
 import { notify } from '@/components/toast';
 import { useCallback, useEffect, useState } from 'react';
 import { UsersRound } from 'lucide-react';
@@ -80,7 +81,7 @@ export function AdminManagers() {
         </div>
       )}
       <div className="workspace-tile manager-list">
-        {!rows && !error && <p role="status">Loading managers…</p>}
+        {!rows && !error && <RecordSkeleton label="Loading managers" />}
         {rows?.length === 0 && <p>No registered store managers.</p>}
         {rows && rows.length > 0 && (
           <>

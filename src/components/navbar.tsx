@@ -141,7 +141,11 @@ function Navigation({ pathname }: { pathname: string }) {
           </Link>
           <div className="nav-desktop-account">
             {isPending ? (
-              <span className="nav-session-loading" aria-label="Loading account" role="status" />
+              <span
+                className="nav-session-loading nitya-skeleton"
+                aria-label="Loading account"
+                role="status"
+              />
             ) : user ? (
               <div className="dropdown">
                 <button

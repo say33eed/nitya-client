@@ -1,4 +1,5 @@
 'use client';
+import { CardSkeleton } from '@/components/loading';
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -80,7 +81,7 @@ export function SpecialOffers() {
       ) : products === null ? (
         <div className={styles.grid} role="status" aria-label="Loading offers">
           {Array.from({ length: 4 }, (_, i) => (
-            <div key={i} className={styles.skeleton} />
+            <CardSkeleton key={i} card={styles.card} media={styles.media} kind="offer" />
           ))}
         </div>
       ) : products.length === 0 ? (

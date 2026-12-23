@@ -1,4 +1,5 @@
 'use client';
+import { RecordSkeleton } from '@/components/loading';
 import { useEffect, useState } from 'react';
 import { ReceiptText } from 'lucide-react';
 import { Button } from '../button';
@@ -74,7 +75,7 @@ export function AdminTransactions() {
             </Button>
           </div>
         ) : !rows ? (
-          <p role="status">Loading transactions…</p>
+          <RecordSkeleton label="Loading transactions" />
         ) : rows.length === 0 ? (
           <div className="transaction-empty">
             <ReceiptText size={28} />

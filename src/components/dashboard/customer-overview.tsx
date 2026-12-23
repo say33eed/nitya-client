@@ -1,4 +1,5 @@
 'use client';
+import { ChartSkeleton, RecordSkeleton } from '@/components/loading';
 import { useEffect, useState } from 'react';
 import { ShoppingBag, Clock, PackageCheck, PackageX, RefreshCw, Package } from 'lucide-react';
 import { requestData, money } from '@/lib/catalogue';
@@ -65,7 +66,7 @@ export function CustomerOverview() {
               </span>
               {result === null ? (
                 <span
-                  className="admin-stat-skeleton"
+                  className="admin-stat-skeleton nitya-skeleton"
                   role="status"
                   aria-label="Loading statistic"
                 />
@@ -93,13 +94,11 @@ export function CustomerOverview() {
               </div>
             ))}
           </div>
+        ) : result === null ? (
+          <ChartSkeleton />
         ) : (
           <p className="muted-text">
-            {data
-              ? 'No orders recorded yet.'
-              : result === null
-                ? 'Loading order distribution…'
-                : 'Order distribution unavailable.'}
+            {data ? 'No orders recorded yet.' : 'Order distribution unavailable.'}
           </p>
         )}
       </WorkspaceTile>
@@ -125,10 +124,10 @@ export function CustomerOverview() {
           ) : (
             <p className="muted-text">You have not placed any orders yet.</p>
           )
+        ) : result === null ? (
+          <RecordSkeleton count={3} label="Loading recent orders" />
         ) : (
-          <p className="muted-text">
-            {result === null ? 'Loading recent orders…' : 'Recent orders unavailable.'}
-          </p>
+          <p className="muted-text">Recent orders unavailable.</p>
         )}
       </WorkspaceTile>
     </section>

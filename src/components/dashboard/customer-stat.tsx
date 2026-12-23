@@ -1,4 +1,5 @@
 'use client';
+import { RecordSkeleton } from '@/components/loading';
 import { useEffect, useState } from 'react';
 import { UsersRound } from 'lucide-react';
 import { requestData } from '@/lib/catalogue';
@@ -26,7 +27,7 @@ export function CustomerStat() {
           <UsersRound size={22} aria-hidden="true" />
         </span>
         {result === null ? (
-          <p role="status">Loading…</p>
+          <RecordSkeleton label="Loading statistic" />
         ) : 'error' in result ? (
           <>
             <p role="alert">{result.error}</p>

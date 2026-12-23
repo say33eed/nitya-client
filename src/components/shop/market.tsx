@@ -1,4 +1,5 @@
 'use client';
+import { CardSkeleton } from '@/components/loading';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ProtectedLink } from '@/components/auth-prompt';
@@ -274,9 +275,9 @@ export function Market() {
           ))}
       </div>
       {status === 'loading' ? (
-        <div className={styles.grid} aria-label="Loading products">
+        <div className={styles.grid} role="status" aria-busy="true" aria-label="Loading products">
           {Array.from({ length: 12 }, (_, i) => (
-            <div key={i} className={styles.skeleton} />
+            <CardSkeleton key={i} card={styles.card} media={styles.media} kind="product" />
           ))}
         </div>
       ) : status === 'error' ? (

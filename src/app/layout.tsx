@@ -1,3 +1,4 @@
+import { InitialLoading } from '@/components/initial-loading';
 import { GroceryAssistant } from '@/components/grocery-assistant';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
@@ -6,6 +7,7 @@ import { Footer } from '@/components/footer';
 import { Navbar } from '@/components/navbar';
 import { themeScript } from '@/components/theme-script';
 import './globals.css';
+import '@/components/loading.css';
 import { ToastHost } from '@/components/toast';
 
 export const metadata: Metadata = {
@@ -21,6 +23,10 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="site-shell">
+        <InitialLoading />
+        <noscript>
+          <style>{'.nitya-brand-loading { display: none !important; }'}</style>
+        </noscript>
         <AuthPromptProvider>
           <ToastHost />
           <Navbar />

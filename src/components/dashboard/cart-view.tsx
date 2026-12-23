@@ -1,4 +1,5 @@
 'use client';
+import { CartSkeleton } from '@/components/loading';
 import { notify } from '@/components/toast';
 import { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
@@ -89,11 +90,7 @@ export function CartView() {
         </div>
       )}
       {items === null ? (
-        !error && (
-          <div className={styles.skeleton} aria-busy="true">
-            Loading your cart…
-          </div>
-        )
+        !error && <CartSkeleton />
       ) : items.length === 0 ? (
         <div className={styles.empty}>
           <ShoppingBag size={36} />

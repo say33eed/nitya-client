@@ -1,4 +1,5 @@
 'use client';
+import { CartSkeleton } from '@/components/loading';
 import { notify } from '@/components/toast';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
@@ -168,7 +169,7 @@ export function CheckoutView({ name, userId }: { name: string; userId: string })
           </Link>
         </div>
       ) : receipt || !items ? (
-        <div aria-busy={!error}> {error ? '' : 'Loading checkout…'}</div>
+        !error && <CartSkeleton checkout />
       ) : !items.length ? (
         <div className={styles.empty}>
           Your cart is empty.<Link href="/shop">Explore market</Link>

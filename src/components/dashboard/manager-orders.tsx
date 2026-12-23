@@ -1,4 +1,5 @@
 'use client';
+import { RecordSkeleton } from '@/components/loading';
 import { notify } from '@/components/toast';
 import { useCallback, useEffect, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
@@ -101,7 +102,7 @@ export function ManagerOrders() {
       )}
       {!rows && !error && (
         <div className="manager-orders-panel" aria-busy="true">
-          Loading orders…
+          <RecordSkeleton label="Loading orders" />
         </div>
       )}
       {rows?.length === 0 && <div className="manager-orders-panel">No incoming orders yet.</div>}

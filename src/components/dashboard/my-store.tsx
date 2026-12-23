@@ -1,4 +1,5 @@
 'use client';
+import { RecordSkeleton } from '@/components/loading';
 import { notify } from '@/components/toast';
 import { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
@@ -88,7 +89,7 @@ export function MyStore() {
           </Button>
         </p>
       )}
-      {!rows && !error && <p aria-busy="true">Loading products…</p>}
+      {!rows && !error && <RecordSkeleton label="Loading store products" />}
       {rows?.length === 0 && (
         <section className="product-form-panel">
           No products yet. Add your first product to get started.
