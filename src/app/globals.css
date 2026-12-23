@@ -955,3 +955,75 @@
     padding: 32px;
   }
 }
+
+/* Shared route error experience */
+.error-page {
+  width: min(1440px, calc(100% - 32px));
+  margin: 0 auto;
+  min-height: min(620px, 75dvh);
+  display: grid;
+  place-items: center;
+  padding: 24px 0;
+}
+.error-panel {
+  width: min(100%, 760px);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 18px;
+  padding: clamp(24px, 6vw, 64px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+.error-code {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: clamp(64px, 14vw, 112px);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.06em;
+}
+.error-mark {
+  width: clamp(48px, 10vw, 76px);
+  height: auto;
+  flex-shrink: 0;
+}
+.error-symbol {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  background: var(--accent);
+  color: var(--accent-text);
+}
+.error-kicker {
+  color: var(--secondary-text);
+  font-size: 13px;
+}
+.error-panel h1 {
+  font-size: clamp(28px, 5vw, 48px);
+}
+.error-copy {
+  color: var(--secondary-text);
+  max-width: 42ch;
+}
+.error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+@media (max-width: 480px) {
+  .error-actions {
+    width: 100%;
+  }
+  .error-actions .button {
+    width: 100%;
+  }
+}
