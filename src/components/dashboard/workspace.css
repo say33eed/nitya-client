@@ -475,3 +475,24 @@
 .workspace-confirmation > * + * {
   margin-top: 16px;
 }
+
+/* Match the narrower navigation container. */
+.workspace {
+  width: calc(100% - 64px);
+  max-width: 1280px;
+}
+@media (max-width: 1199px) {
+  .workspace {
+    width: calc(100% - 48px);
+  }
+}
+@media (max-width: 767px) {
+  .workspace {
+    width: calc(100% - 32px);
+  }
+}
+@media (max-width: 350px) {
+  .workspace {
+    width: calc(100% - 16px);
+  }
+}

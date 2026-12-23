@@ -9,25 +9,15 @@ import {
   Search,
   ArrowRight,
   ArrowUpRight,
-  LayoutGrid,
   SlidersHorizontal,
   X,
   ShoppingBasket,
-  Carrot,
-  Apple,
-  Wheat,
-  Milk,
-  Egg,
-  CookingPot,
-  Fish,
-  Beef,
-  Bean,
-  CupSoda,
   Store,
   BadgePercent,
   PackageCheck,
   Wallet,
 } from 'lucide-react';
+import { CategoryIcon } from '@/components/category-icon';
 import { Dropdown } from '@/components/dropdown';
 import { Button } from '@/components/button';
 import { Reveal } from '@/components/reveal';
@@ -46,33 +36,6 @@ const sorts = [
   { value: 'high', label: 'Price: High to low' },
   { value: 'discount', label: 'Highest discount' },
 ];
-function CategoryIcon({ category }: { category: string }) {
-  const name = category.toLowerCase();
-  const Icon = !name
-    ? LayoutGrid
-    : /vegetable|produce/.test(name)
-      ? Carrot
-      : /fruit/.test(name)
-        ? Apple
-        : /grain|rice|flour/.test(name)
-          ? Wheat
-          : /dairy|milk/.test(name)
-            ? Milk
-            : /egg/.test(name)
-              ? Egg
-              : /pulse|lentil|bean/.test(name)
-                ? Bean
-                : /fish|seafood/.test(name)
-                  ? Fish
-                  : /meat|poultry/.test(name)
-                    ? Beef
-                    : /drink|beverage/.test(name)
-                      ? CupSoda
-                      : /pantry|cooking|spice|oil/.test(name)
-                        ? CookingPot
-                        : ShoppingBasket;
-  return <Icon size={24} aria-hidden="true" />;
-}
 function Card({ product: p, index }: { product: Product; index: number }) {
   const [failed, setFailed] = useState(false);
   return (
