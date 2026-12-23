@@ -1,4 +1,5 @@
 'use client';
+import { EmptyState } from '@/components/empty-state';
 import { CardSkeleton } from '@/components/loading';
 import { notify } from '@/components/toast';
 import { useCallback, useEffect, useState } from 'react';
@@ -143,7 +144,11 @@ export function FeaturedProducts({ category }: { category?: string } = {}) {
           ))}
         </div>
       ) : products.length === 0 ? (
-        <p className={styles.state}>No products are available.</p>
+        <EmptyState
+          kind="products"
+          title="No products available."
+          description="Check back when fresh groceries are added to the market."
+        />
       ) : (
         <div className={styles.grid}>
           {products.map((product, index) => (

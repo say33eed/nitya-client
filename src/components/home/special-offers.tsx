@@ -1,4 +1,5 @@
 'use client';
+import { EmptyState } from '@/components/empty-state';
 import { CardSkeleton } from '@/components/loading';
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
@@ -85,7 +86,11 @@ export function SpecialOffers() {
           ))}
         </div>
       ) : products.length === 0 ? (
-        <p className={styles.state}>No special offers are available.</p>
+        <EmptyState
+          kind="offers"
+          title="No special offers right now."
+          description="Check back for new discounts on everyday essentials."
+        />
       ) : (
         <div className={styles.grid}>
           {products.map((product, index) => (

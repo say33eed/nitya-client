@@ -1,4 +1,5 @@
 'use client';
+import { EmptyState } from '@/components/empty-state';
 import { RecordSkeleton } from '@/components/loading';
 import { notify } from '@/components/toast';
 import { useCallback, useEffect, useState } from 'react';
@@ -90,10 +91,14 @@ export function MyStore() {
         </p>
       )}
       {!rows && !error && <RecordSkeleton label="Loading store products" />}
-      {rows?.length === 0 && (
-        <section className="product-form-panel">
-          No products yet. Add your first product to get started.
-        </section>
+      {!error && rows?.length === 0 && (
+        <EmptyState
+          kind="products"
+          title="No products yet."
+          description="Add your first grocery product to start building your store catalogue."
+          href="/dashboard?view=add-products"
+          actionLabel="Add product"
+        />
       )}
       <div className="store-list">
         {rows?.map((product) => (

@@ -1,8 +1,9 @@
 'use client';
+import { EmptyState } from '@/components/empty-state';
 import { RecordSkeleton } from '@/components/loading';
 import { notify } from '@/components/toast';
 import { useCallback, useEffect, useState } from 'react';
-import { RefreshCw, Package } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { Button } from '../button';
 import { ConfirmationDialog } from './confirmation-dialog';
 import { money, requestData } from '@/lib/catalogue';
@@ -93,11 +94,14 @@ export function CustomerOrders() {
           <RecordSkeleton label="Loading orders" />
         </div>
       )}
-      {rows?.length === 0 && (
-        <div className="manager-orders-panel">
-          <Package size={28} />
-          <p>No orders yet.</p>
-        </div>
+      {!error && rows?.length === 0 && (
+        <EmptyState
+          kind="orders"
+          title="No orders yet."
+          description="Your placed orders will appear here."
+          href="/shop"
+          actionLabel="Explore market"
+        />
       )}
       {!!rows?.length && (
         <div className="manager-orders-panel">

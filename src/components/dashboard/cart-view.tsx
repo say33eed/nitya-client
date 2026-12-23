@@ -1,11 +1,12 @@
 'use client';
+import { EmptyState } from '@/components/empty-state';
 import { CartSkeleton } from '@/components/loading';
 import { notify } from '@/components/toast';
 import { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Minus, Plus, Trash2, ShoppingBag, ArrowRight } from 'lucide-react';
+import { Minus, Plus, Trash2, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/button';
 import { requestData, money, salePrice, type CartItem } from '@/lib/catalogue';
 import styles from './cart-view.module.css';
@@ -92,13 +93,13 @@ export function CartView() {
       {items === null ? (
         !error && <CartSkeleton />
       ) : items.length === 0 ? (
-        <div className={styles.empty}>
-          <ShoppingBag size={36} />
-          <h2>Your cart is empty.</h2>
-          <Link className="button button-primary" href="/shop">
-            Explore market
-          </Link>
-        </div>
+        <EmptyState
+          kind="cart"
+          title="Your cart is empty."
+          description="Discover fresh groceries and add your everyday essentials."
+          href="/shop"
+          actionLabel="Explore market"
+        />
       ) : (
         <div className={styles.layout}>
           <div className={styles.list}>

@@ -1,4 +1,5 @@
 'use client';
+import { EmptyState } from '@/components/empty-state';
 import { CardSkeleton } from '@/components/loading';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -286,10 +287,26 @@ export function Market() {
           <Button onClick={() => setRetry((v) => v + 1)}>Retry</Button>
         </div>
       ) : result.rows.length === 0 ? (
-        <div className={styles.empty}>
-          No products match your search.
-          <Button onClick={() => router.replace('/shop')}>Clear filters</Button>
-        </div>
+        search ||
+        category ||
+        ['store', 'min', 'max', 'discount', 'stock'].some((key) => params.get(key)) ||
+        page > 1 ? (
+          <EmptyState
+            kind="search"
+            title="No results found."
+            description="Try another search or adjust your filters."
+          >
+            <Button variant="outline" onClick={() => router.replace('/shop')}>
+              Clear filters
+            </Button>
+          </EmptyState>
+        ) : (
+          <EmptyState
+            kind="products"
+            title="No products available."
+            description="Check back when fresh groceries are added to the market."
+          />
+        )
       ) : (
         <div className={styles.grid}>
           {result.rows.map((p, i) => (

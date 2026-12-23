@@ -1,4 +1,5 @@
 'use client';
+import { EmptyState } from '@/components/empty-state';
 import { CardSkeleton } from '@/components/loading';
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
@@ -82,7 +83,11 @@ export function ShopCategories() {
           ))}
         </div>
       ) : categories.length === 0 ? (
-        <p className={styles.state}>No categories are available.</p>
+        <EmptyState
+          kind="categories"
+          title="No categories available."
+          description="Grocery categories will appear here as products are added."
+        />
       ) : (
         <div className={styles.grid}>
           {categories.map((category, index) => (

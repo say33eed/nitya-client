@@ -1,7 +1,7 @@
 'use client';
+import { EmptyState } from '@/components/empty-state';
 import { RecordSkeleton } from '@/components/loading';
 import { useEffect, useState } from 'react';
-import { ReceiptText } from 'lucide-react';
 import { Button } from '../button';
 import { Dropdown } from '../dropdown';
 import { money, requestData } from '@/lib/catalogue';
@@ -77,10 +77,28 @@ export function AdminTransactions() {
         ) : !rows ? (
           <RecordSkeleton label="Loading transactions" />
         ) : rows.length === 0 ? (
-          <div className="transaction-empty">
-            <ReceiptText size={28} />
-            <p>No payment transactions are available.</p>
-          </div>
+          <EmptyState
+            kind="payments"
+            title={filter === 'all' ? 'No payment transactions yet.' : 'No matching transactions.'}
+            description={
+              filter === 'all'
+                ? 'Payment records will appear here when orders are placed.'
+                : 'No transactions match the selected payment status.'
+            }
+          >
+            {filter !== 'all' && (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setRows(null);
+                  setError('');
+                  setFilter('all');
+                }}
+              >
+                Clear filter
+              </Button>
+            )}
+          </EmptyState>
         ) : (
           <>
             <div className="transaction-row transaction-head">

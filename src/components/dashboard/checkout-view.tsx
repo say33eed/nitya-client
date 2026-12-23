@@ -1,4 +1,5 @@
 'use client';
+import { EmptyState } from '@/components/empty-state';
 import { CartSkeleton } from '@/components/loading';
 import { notify } from '@/components/toast';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
@@ -171,9 +172,13 @@ export function CheckoutView({ name, userId }: { name: string; userId: string })
       ) : receipt || !items ? (
         !error && <CartSkeleton checkout />
       ) : !items.length ? (
-        <div className={styles.empty}>
-          Your cart is empty.<Link href="/shop">Explore market</Link>
-        </div>
+        <EmptyState
+          kind="cart"
+          title="Your cart is empty."
+          description="Add groceries to your cart before proceeding to checkout."
+          href="/shop"
+          actionLabel="Explore market"
+        />
       ) : (
         <div className={styles.layout}>
           <div className={styles.summary}>

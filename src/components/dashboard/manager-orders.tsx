@@ -1,4 +1,5 @@
 'use client';
+import { EmptyState } from '@/components/empty-state';
 import { RecordSkeleton } from '@/components/loading';
 import { notify } from '@/components/toast';
 import { useCallback, useEffect, useState } from 'react';
@@ -105,7 +106,13 @@ export function ManagerOrders() {
           <RecordSkeleton label="Loading orders" />
         </div>
       )}
-      {rows?.length === 0 && <div className="manager-orders-panel">No incoming orders yet.</div>}
+      {!error && rows?.length === 0 && (
+        <EmptyState
+          kind="orders"
+          title="No incoming orders yet."
+          description="Orders from customers of your store will appear here."
+        />
+      )}
       {!!rows?.length && (
         <div className="manager-orders-panel">
           <table className="manager-orders-table">
