@@ -19,6 +19,7 @@
   font-size: clamp(26px, 4vw, 44px);
   font-weight: 400;
   letter-spacing: -0.045em;
+  line-height: 1.12;
   margin: 8px 0;
 }
 .heading span,
