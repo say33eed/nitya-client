@@ -1,9 +1,15 @@
 .dialog {
   position: fixed;
-  inset: 20px 20px 20px auto;
-  margin: 0;
-  width: min(440px, calc(100vw - 40px));
-  max-width: none;
+  inset: auto 0 16px;
+  margin: 0 auto;
+  width: calc(100% - 24px);
+  max-width: 1000px;
+  z-index: 45;
+  --assistant-height: 45dvh;
+  --assistant-bottom: 16px;
+  bottom: var(--assistant-bottom);
+  height: min(max(340px, var(--assistant-height)), calc(100dvh - var(--assistant-bottom) - 12px));
+  transition: height 300ms ease-out;
   max-height: none;
   padding: 0;
   border: 1px solid var(--border);
@@ -12,13 +18,38 @@
   color: var(--foreground);
   box-shadow: 0 20px 80px #0003;
 }
+.dialog[open] {
+  animation: assistant-enter 300ms ease-out both;
+}
+.dialog[data-dashboard='true'] {
+  --assistant-bottom: calc(114px + env(safe-area-inset-bottom));
+}
+@media (min-width: 768px) {
+  .dialog[data-maximized='true'] {
+    --assistant-height: 80dvh;
+    height: max(0px, min(var(--assistant-height), calc(100dvh - var(--assistant-bottom) - 180px)));
+  }
+  .dialog[data-dashboard='true'][data-maximized='true'] {
+    height: max(0px, min(var(--assistant-height), calc(100dvh - var(--assistant-bottom) - 112px)));
+  }
+}
+@keyframes assistant-enter {
+  from {
+    transform: translateY(32px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
 .dialog::backdrop {
   background: #0003;
 }
 .panel {
   display: flex;
   flex-direction: column;
-  height: calc(100dvh - 40px);
+  height: 100%;
   min-height: 0;
 }
 .header {
@@ -62,6 +93,21 @@
 .intro {
   display: grid;
   gap: 12px;
+}
+.suggestions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.suggestions button {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  height: auto;
+  padding: 10px 12px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
 }
 .intro h3 {
   font-size: 26px;
@@ -114,7 +160,7 @@
   margin: 12px 16px 4px;
   border: 1px solid var(--border);
   border-radius: 18px;
-  padding: 8px;
+  padding: 8px 8px 8px 16px;
 }
 .form:focus-within {
   border-color: var(--foreground);
@@ -127,15 +173,61 @@
   color: var(--foreground);
   outline: none;
   font-size: 14px;
+  line-height: 22px;
+  padding: 9px 0;
+  min-height: 40px;
+  max-height: 120px;
+  box-sizing: border-box;
+  overflow-y: auto;
 }
 .credit {
   text-align: center;
   padding: 8px 12px 12px;
 }
-@media (max-width: 600px) {
+@media (min-width: 768px) {
+  .messages > * {
+    width: min(100%, 760px);
+    margin-inline: auto;
+  }
+  .messages > .user {
+    width: fit-content;
+    max-width: min(90%, 760px);
+    margin-right: max(0px, calc((100% - 760px) / 2));
+    margin-left: auto;
+  }
+  .intro {
+    text-align: center;
+  }
+  .form {
+    width: min(calc(100% - 32px), 760px);
+    margin-inline: auto;
+  }
+}
+@media (min-width: 768px) and (max-width: 1199px) {
   .dialog {
+    width: 90%;
+  }
+  .dialog:not([data-maximized='true']) {
+    --assistant-height: 55dvh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dialog {
+    transition: none;
+  }
+  .dialog[open] {
+    animation: none;
+  }
+}
+@media (max-width: 767px) {
+  .resizeControl {
+    display: none;
+  }
+  .dialog,
+  .dialog[data-dashboard='true'] {
     inset: 0;
     width: 100%;
+    max-width: none;
     height: 100dvh;
     border-radius: 0;
     border: 0;
@@ -143,5 +235,21 @@
   .panel {
     height: 100%;
     padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+@media (max-width: 420px) {
+  .header {
+    gap: 6px;
+    padding: 12px;
+  }
+  .header > div:nth-child(2) {
+    min-width: 0;
+  }
+  .header h2 {
+    font-size: 16px;
+  }
+  .symbol {
+    flex-shrink: 0;
   }
 }
