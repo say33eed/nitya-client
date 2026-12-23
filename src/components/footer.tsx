@@ -77,6 +77,9 @@ function PublicFooter() {
         </div>
         <div className="footer-bottom">
           <p>© {new Date().getFullYear()} nitya. All rights reserved.</p>
+          <Link href="/privacy-policy" className="underline underline-offset-4">
+            Privacy Policy
+          </Link>
           <p className="footer-location">
             <MapPin size={16} aria-hidden="true" /> Bangladesh
           </p>
