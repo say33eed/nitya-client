@@ -51,7 +51,7 @@ export function DashboardShell({
     ...(role === 'admin' && active
       ? [
           {
-            label: 'Managers',
+            label: 'Users',
             href: '/dashboard?view=managers',
             icon: UsersRound,
             selected: view === 'managers',

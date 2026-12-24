@@ -186,7 +186,7 @@ function Navigation({ pathname }: { pathname: string }) {
       : []),
     ...(user?.active === true && user.role === 'admin'
       ? [
-          { label: 'Manage Managers', view: 'managers', icon: UsersRound },
+          { label: 'Manage Users', view: 'managers', icon: UsersRound },
           { label: 'Transactions', view: 'transactions', icon: ReceiptText },
         ]
       : []),

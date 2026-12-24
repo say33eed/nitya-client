@@ -56,6 +56,12 @@ export function DashboardEntry({ view: initialView = 'overview' }: { view?: stri
       </main>
     );
   const user = data.user;
+  if (user.blocked === true)
+    return (
+      <main className="workspace-loading">
+        <p role="alert">Your account is blocked.</p>
+      </main>
+    );
   return (
     <DashboardShell role={user.role ?? 'customer'} active={user.active === true} view={view}>
       {view === 'my-orders' && user.role === 'customer' && user.active === true ? (
@@ -81,7 +87,7 @@ export function DashboardEntry({ view: initialView = 'overview' }: { view?: stri
       ) : view === 'profile' ? (
         <Profile key={user.id} user={user} refresh={refetch} />
       ) : view === 'managers' && user.role === 'admin' && user.active === true ? (
-        <AdminManagers />
+        <AdminManagers userId={user.id} />
       ) : view === 'transactions' && user.role === 'admin' && user.active === true ? (
         <AdminTransactions />
       ) : (

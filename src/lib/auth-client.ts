@@ -11,6 +11,7 @@ export const authClient = createAuthClient({
       user: {
         requestedRole: { type: 'string', required: false },
         role: { type: 'string', required: false, input: false },
+        blocked: { type: 'boolean', required: false, input: false },
         active: { type: 'boolean', required: false, input: false },
         storeId: { type: 'string', required: false, input: false },
       },
