@@ -1,4 +1,4 @@
-import { apiAccess } from '@/lib/api-access';
+import { fetchWithAccess } from '@/lib/api-access';
 import { cookies } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
@@ -11,11 +11,10 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const origin = apiOrigin(process.env.API_ORIGIN);
   let response: Response;
   try {
-    const access = await apiAccess(origin, new Headers({ cookie: (await cookies()).toString() }));
-    response = await fetch(`${origin}/api/products/${encodeURIComponent(id)}`, {
-      headers: access.headers,
-      cache: 'no-store',
-    });
+    ({ response } = await fetchWithAccess(
+      new URL(`/api/products/${encodeURIComponent(id)}`, origin),
+      new Headers({ cookie: (await cookies()).toString() }),
+    ));
   } catch {
     return (
       <main className="dashboard-page">

@@ -1,4 +1,4 @@
-import { apiAccess } from './api-access';
+import { fetchWithAccess } from './api-access';
 import { NextRequest, NextResponse } from 'next/server';
 import { apiOrigin } from '@/config/env.mjs';
 
@@ -19,28 +19,24 @@ export async function proxy(request: NextRequest, path: string[]) {
   headers.set('x-forwarded-host', request.nextUrl.host);
   headers.set('x-forwarded-proto', request.nextUrl.protocol.slice(0, -1));
   try {
-    const privateGroup = [
-      'account',
-      'admin',
-      'manager',
-      'customer',
-      'cart',
-      'checkout',
-      'ai',
-    ].includes(path[0] ?? '');
-    const access = privateGroup
-      ? await apiAccess(target.origin, headers)
-      : { headers, cookies: [] as string[] };
-    const response = await fetch(target, {
+    const privateGroup =
+      ['account', 'admin', 'manager', 'customer', 'cart', 'checkout', 'ai'].includes(
+        path[0] ?? '',
+      ) ||
+      (path[0] === 'products' && path.length === 2 && path[1] !== 'categories');
+    const init: RequestInit = {
       method: request.method,
-      headers: access.headers,
+      headers,
       body:
         request.method === 'GET' || request.method === 'HEAD'
           ? undefined
           : await request.arrayBuffer(),
       redirect: 'manual',
       cache: 'no-store',
-    });
+    };
+    const { response, cookies } = privateGroup
+      ? await fetchWithAccess(target, headers, init)
+      : { response: await fetch(target, init), cookies: [] as string[] };
     const outgoing = new Headers();
     for (const [name, value] of response.headers) {
       if (
@@ -50,12 +46,13 @@ export async function proxy(request: NextRequest, path: string[]) {
           'transfer-encoding',
           'connection',
           'set-cookie',
+          'x-nitya-access-renew',
         ].includes(name.toLowerCase())
       )
         outgoing.set(name, value);
     }
     for (const cookie of response.headers.getSetCookie()) outgoing.append('set-cookie', cookie);
-    for (const cookie of access.cookies) outgoing.append('set-cookie', cookie);
+    for (const cookie of cookies) outgoing.append('set-cookie', cookie);
     outgoing.set('cache-control', 'no-store');
     return new NextResponse(response.body, { status: response.status, headers: outgoing });
   } catch (error) {
