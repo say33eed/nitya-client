@@ -12,6 +12,7 @@ import { AddProducts } from './dashboard/add-products';
 import { Button } from './button';
 import Image from 'next/image';
 import Link from 'next/link';
+import { ArrowLeft, LockKeyhole } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { authClient } from '@/lib/auth-client';
 import { AdminTransactions } from './dashboard/admin-transactions';
@@ -23,7 +24,7 @@ import { DashboardShell, WorkspaceTile } from './dashboard/shell';
 export function DashboardEntry({ view: initialView = 'overview' }: { view?: string }) {
   const params = useSearchParams();
   const requested = params?.get('view') ?? (params ? 'overview' : initialView);
-  const view = [
+  const requestedView = [
     'overview',
     'my-orders',
     'checkout',
@@ -38,6 +39,21 @@ export function DashboardEntry({ view: initialView = 'overview' }: { view?: stri
     ? requested
     : 'overview';
   const { data, isPending, error, refetch } = authClient.useSession();
+  const role = data?.user.role;
+  const allowed = [
+    'overview',
+    'profile',
+    ...(data?.user.active === true
+      ? role === 'customer'
+        ? ['cart', 'checkout', 'my-orders']
+        : role === 'manager' && data.user.storeId
+          ? ['my-store', 'add-products', 'manage-orders']
+          : role === 'admin'
+            ? ['managers', 'transactions']
+            : []
+      : []),
+  ];
+  const view = !data || allowed.includes(requestedView) ? requestedView : 'overview';
   if (isPending) return <WorkspaceSkeleton view={view} />;
   if (error)
     return (
@@ -46,15 +62,38 @@ export function DashboardEntry({ view: initialView = 'overview' }: { view?: stri
         <Button onClick={() => void refetch()}>Retry</Button>
       </main>
     );
-  if (!data)
+  if (!data) {
+    const query = params?.toString();
+    const next = query
+      ? `/dashboard?${query}`
+      : view === 'overview'
+        ? '/dashboard'
+        : `/dashboard?view=${view}`;
     return (
-      <main className="workspace-loading">
-        <p>Sign in to access your workspace.</p>
-        <Link className="button button-primary" href="/login?next=/dashboard">
-          Sign in
-        </Link>
+      <main className="error-page" aria-labelledby="dashboard-access-title">
+        <div className="error-panel">
+          <div className="error-symbol">
+            <LockKeyhole size={34} strokeWidth={1.5} aria-hidden="true" />
+          </div>
+          <p className="error-kicker">Your workspace</p>
+          <h1 id="dashboard-access-title">Sign in to continue.</h1>
+          <p className="error-copy">Access your dashboard and manage your account securely.</p>
+          <div className="error-actions">
+            <Link
+              className="button button-accent button-md"
+              href={`/login?next=${encodeURIComponent(next)}`}
+            >
+              Sign in
+            </Link>
+            <Link className="button button-outline button-md" href="/">
+              <ArrowLeft size={17} aria-hidden="true" />
+              Back to home
+            </Link>
+          </div>
+        </div>
       </main>
     );
+  }
   const user = data.user;
   if (user.blocked === true)
     return (

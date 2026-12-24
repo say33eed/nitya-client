@@ -2,7 +2,7 @@
 'use client';
 import { notify } from '@/components/toast';
 
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState, type ComponentProps } from 'react';
 import {
   ChevronDown,
   ChevronRight,
@@ -26,13 +26,32 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { authClient } from '@/lib/auth-client';
 import { requestData, money, salePrice, type Product, type CartItem } from '@/lib/catalogue';
 import { useAuthPrompt } from './auth-prompt';
 import { ThemeControl } from './theme';
 import { IntelligentCart } from './grocery-assistant';
 import { CategoryIcon } from './category-icon';
+import { authHref } from '@/lib/auth-destination';
+
+function DestinationLink(props: ComponentProps<typeof Link> & { href: string }) {
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const next =
+    pathname === '/dashboard' || pathname.startsWith('/shop/')
+      ? pathname + (params?.size ? `?${params.toString()}` : '')
+      : (params?.get('next') ?? params?.get('authNext'));
+  return <Link {...props} href={authHref(props.href, next)} />;
+}
+
+function AuthNavLink(props: ComponentProps<typeof Link> & { href: string }) {
+  return (
+    <Suspense fallback={<Link {...props} />}>
+      <DestinationLink {...props} />
+    </Suspense>
+  );
+}
 
 export function Navbar() {
   const pathname = usePathname();
@@ -517,12 +536,12 @@ function Navigation({ pathname }: { pathname: string }) {
               </div>
             ) : (
               <>
-                <Link href="/login" className="nav-link">
+                <AuthNavLink href="/login" className="nav-link">
                   Login
-                </Link>
-                <Link href="/register" className="button button-accent">
+                </AuthNavLink>
+                <AuthNavLink href="/register" className="button button-accent">
                   Register
-                </Link>
+                </AuthNavLink>
               </>
             )}
           </div>
@@ -611,16 +630,20 @@ function Navigation({ pathname }: { pathname: string }) {
               account
             ) : (
               <div className="nav-mobile-auth">
-                <Link href="/login" className="button button-outline" onClick={() => setOpen(null)}>
+                <AuthNavLink
+                  href="/login"
+                  className="button button-outline"
+                  onClick={() => setOpen(null)}
+                >
                   Login
-                </Link>
-                <Link
+                </AuthNavLink>
+                <AuthNavLink
                   href="/register"
                   className="button button-accent"
                   onClick={() => setOpen(null)}
                 >
                   Register
-                </Link>
+                </AuthNavLink>
               </div>
             ))}
         </div>

@@ -9,18 +9,9 @@ import { Eye, EyeOff, Check, Circle, ShoppingBasket, Store } from 'lucide-react'
 import { Button } from './button';
 import { Dropdown } from './dropdown';
 import { authClient } from '@/lib/auth-client';
+import { authHref, intendedRoute } from '@/lib/auth-destination';
 
 type Mode = 'login' | 'register' | 'forgot' | 'reset';
-
-function intendedRoute(next?: string) {
-  return next &&
-    next.startsWith('/') &&
-    !next.startsWith('//') &&
-    !next.includes('\\') &&
-    !/[\u0000-\u0020]/.test(next)
-    ? next
-    : '/dashboard';
-}
 
 export function AuthForm({
   mode,
@@ -66,6 +57,9 @@ export function AuthForm({
     { label: 'Lowercase letter', valid: /[a-z]/.test(password) },
   ];
   const valid = rules.every((rule) => rule.valid);
+  function destination() {
+    return intendedRoute(new URLSearchParams(window.location.search).get('next') ?? next);
+  }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy || googleBusy) return;
@@ -95,14 +89,12 @@ export function AuthForm({
         });
         if (result.error) throw new Error(result.error.message || 'Registration failed.');
         notify('success', 'Account created successfully.', true);
-        window.location.assign(
-          '/login?registered=1&next=' + encodeURIComponent(intendedRoute(next)),
-        );
+        window.location.assign('/login?registered=1&next=' + encodeURIComponent(destination()));
       } else if (mode === 'login') {
         const result = await authClient.signIn.email({ email, password });
         if (result.error) throw new Error(result.error.message || 'Sign in failed.');
         notify('success', 'Signed in successfully.', true);
-        window.location.assign(intendedRoute(next));
+        window.location.assign(destination());
       } else {
         const token = new URLSearchParams(window.location.search).get('token');
         if (mode === 'reset' && !token) throw new Error('This reset link is missing or invalid.');
@@ -113,7 +105,10 @@ export function AuthForm({
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(
               mode === 'forgot'
-                ? { email, redirectTo: window.location.origin + '/reset-password' }
+                ? {
+                    email,
+                    redirectTo: window.location.origin + authHref('/reset-password', destination()),
+                  }
                 : { token, newPassword: password },
             ),
           },
@@ -135,7 +130,7 @@ export function AuthForm({
           notify('success', 'If your account exists, check your email for a reset link.');
         } else {
           notify('success', 'Password updated. You can now sign in.', true);
-          window.location.replace('/login');
+          window.location.replace(authHref('/login', destination()));
         }
       }
     } catch (error) {
@@ -155,17 +150,17 @@ export function AuthForm({
     setGoogleBusy(true);
     setMessage('');
     try {
-      const destination = new URL(intendedRoute(next), window.location.origin);
-      destination.searchParams.set('nityaGoogle', register ? 'register' : 'login');
+      const callback = new URL(destination(), window.location.origin);
+      callback.searchParams.set('nityaGoogle', register ? 'register' : 'login');
       const result = await authClient.signIn.social({
         provider: 'google',
         requestSignUp: register,
         ...(register ? { additionalData: { requestedRole: role } } : {}),
-        callbackURL: destination.href,
+        callbackURL: callback.href,
         errorCallbackURL:
           window.location.origin +
           '/register?oauthError=1&next=' +
-          encodeURIComponent(intendedRoute(next)),
+          encodeURIComponent(destination()),
       });
       if (result.error) throw new Error(result.error.message || 'Google sign in failed.');
     } catch (error) {
@@ -344,7 +339,7 @@ export function AuthForm({
                 </label>
               )}
               {mode === 'login' && (
-                <Link className="auth-link auth-forgot" href="/forgot-password">
+                <Link className="auth-link auth-forgot" href={authHref('/forgot-password', next)}>
                   Forgot password?
                 </Link>
               )}
@@ -389,7 +384,7 @@ export function AuthForm({
           </Button>
         </form>
         {mode === 'reset' && (
-          <Link className="auth-link" href="/forgot-password">
+          <Link className="auth-link" href={authHref('/forgot-password', next)}>
             Request a new reset link
           </Link>
         )}
@@ -401,10 +396,7 @@ export function AuthForm({
               : 'New to nitya?'}{' '}
           <Link
             className="auth-link"
-            href={
-              (register || recovery ? '/login' : '/register') +
-              (next ? '?next=' + encodeURIComponent(intendedRoute(next)) : '')
-            }
+            href={authHref(register || recovery ? '/login' : '/register', next)}
           >
             {register || recovery ? 'Sign in' : 'Create an account'}
           </Link>
