@@ -1,3 +1,4 @@
+import { apiAccess } from './api-access';
 import { NextRequest, NextResponse } from 'next/server';
 import { apiOrigin } from '@/config/env.mjs';
 
@@ -18,9 +19,21 @@ export async function proxy(request: NextRequest, path: string[]) {
   headers.set('x-forwarded-host', request.nextUrl.host);
   headers.set('x-forwarded-proto', request.nextUrl.protocol.slice(0, -1));
   try {
+    const privateGroup = [
+      'account',
+      'admin',
+      'manager',
+      'customer',
+      'cart',
+      'checkout',
+      'ai',
+    ].includes(path[0] ?? '');
+    const access = privateGroup
+      ? await apiAccess(target.origin, headers)
+      : { headers, cookies: [] as string[] };
     const response = await fetch(target, {
       method: request.method,
-      headers,
+      headers: access.headers,
       body:
         request.method === 'GET' || request.method === 'HEAD'
           ? undefined
@@ -42,6 +55,7 @@ export async function proxy(request: NextRequest, path: string[]) {
         outgoing.set(name, value);
     }
     for (const cookie of response.headers.getSetCookie()) outgoing.append('set-cookie', cookie);
+    for (const cookie of access.cookies) outgoing.append('set-cookie', cookie);
     outgoing.set('cache-control', 'no-store');
     return new NextResponse(response.body, { status: response.status, headers: outgoing });
   } catch (error) {
