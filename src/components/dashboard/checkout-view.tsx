@@ -4,13 +4,14 @@ import { CartSkeleton } from '@/components/loading';
 import { notify } from '@/components/toast';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/button';
 import { money, requestData, salePrice, type CartItem } from '@/lib/catalogue';
 import styles from './cart-view.module.css';
 type Delivery = { name: string; phone: string; address: string };
 export function CheckoutView({ name, userId }: { name: string; userId: string }) {
   const storageKey = `nitya:checkout:delivery:${userId}`;
+  const router = useRouter();
   const receipt = useSearchParams().get('receipt');
   const [items, setItems] = useState<CartItem[] | null>(null);
   const [delivery, setDelivery] = useState<Delivery>({ name, phone: '', address: '' });
@@ -102,6 +103,10 @@ export function CheckoutView({ name, userId }: { name: string; userId: string })
         window.location.assign(result.url);
         return;
       }
+      if (result.state === 'reserved') {
+        router.push(`/dashboard?view=checkout&receipt=${encodeURIComponent(id)}`);
+        return;
+      }
       setState(result.state);
       if (result.state === 'placed' || result.state === 'paid')
         notify('success', 'Order placed successfully.');
@@ -162,6 +167,9 @@ export function CheckoutView({ name, userId }: { name: string; userId: string })
                 ? 'Payment confirmation pending.'
                 : 'Payment not completed.'}
           </h2>
+          {state === 'reserved' && receipt && (
+            <Button onClick={() => window.location.reload()}>Check payment status</Button>
+          )}
           <Link
             className="button button-primary"
             href={state === 'paid' || state === 'placed' ? '/dashboard' : '/dashboard?view=cart'}
