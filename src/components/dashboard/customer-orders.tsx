@@ -3,7 +3,7 @@ import { EmptyState } from '@/components/empty-state';
 import { RecordSkeleton } from '@/components/loading';
 import { notify } from '@/components/toast';
 import { useCallback, useEffect, useState } from 'react';
-import { RefreshCw } from 'lucide-react';
+import { Download, RefreshCw } from 'lucide-react';
 import { Button } from '../button';
 import { ConfirmationDialog } from './confirmation-dialog';
 import { money, requestData } from '@/lib/catalogue';
@@ -33,6 +33,29 @@ export function CustomerOrders() {
   }, []);
   const [confirm, setConfirm] = useState<Order | null>(null);
   const [busy, setBusy] = useState(false);
+  const [downloading, setDownloading] = useState<string | null>(null);
+  async function download(order: Order) {
+    if (downloading) return;
+    setDownloading(order.id);
+    try {
+      const response = await fetch(`/api/customer/orders/${encodeURIComponent(order.id)}/invoice`, { cache: 'no-store', credentials: 'same-origin' });
+      if (!response.ok || !response.headers.get('content-type')?.includes('application/pdf')) {
+        throw new Error('Unable to download invoice. Please try again.');
+      }
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `nitya-${order.orderNumber}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+    } catch (error) {
+      notify('error', error instanceof Error ? error.message : 'Unable to download invoice.');
+    } finally {
+      setDownloading(null);
+    }
+  }
   useEffect(() => {
     const controller = new AbortController();
     requestData<Order[]>('/api/customer/orders', { signal: controller.signal })
@@ -135,6 +158,10 @@ export function CustomerOrders() {
                   <td data-label="Payment status">{label(order.paymentStatus)}</td>
                   <td data-label="Order status">{label(order.status)}</td>
                   <td data-label="Action">
+                    <div className="manager-orders-actions">
+                    <Button variant="outline" size="sm" loading={downloading === order.id} disabled={!!downloading} onClick={() => void download(order)}>
+                      <Download size={16} /> Invoice
+                    </Button>
                     {order.status === 'pending' &&
                     order.paymentStatus === 'unpaid' &&
                     order.paymentMethod === 'cod' ? (
@@ -146,9 +173,8 @@ export function CustomerOrders() {
                       >
                         Cancel order
                       </Button>
-                    ) : (
-                      '—'
-                    )}
+                    ) : null}
+                    </div>
                   </td>
                 </tr>
               ))}
