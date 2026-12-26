@@ -3,12 +3,11 @@ import { EmptyState } from '@/components/empty-state';
 import { CardSkeleton } from '@/components/loading';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ProtectedLink } from '@/components/auth-prompt';
+import { ProductCardActions } from '@/components/product-card-actions';
 import Image from 'next/image';
 import {
   Search,
   ArrowRight,
-  ArrowUpRight,
   SlidersHorizontal,
   X,
   ShoppingBasket,
@@ -65,9 +64,7 @@ function Card({ product: p, index }: { product: Product; index: number }) {
         {p.discount > 0 && <del>{money(p.price)}</del>}
       </div>
       <p className={styles.muted}>{p.stock > 0 ? 'In stock' : 'Out of stock'}</p>
-      <ProtectedLink destination={`/shop/${encodeURIComponent(p._id)}`}>
-        View details <ArrowUpRight size={16} />
-      </ProtectedLink>
+      <ProductCardActions product={p} />
     </Reveal>
   );
 }

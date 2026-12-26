@@ -1,0 +1,17 @@
+.actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin-top: auto;
+  min-width: 0;
+}
+.actions > button {
+  width: 100%;
+  min-width: 0;
+  padding-inline: 6px;
+  font-size: 13px;
+}
+.actions > button > svg,
+.actions > button > span {
+  flex-shrink: 0;
+}

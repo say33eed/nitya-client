@@ -3,8 +3,7 @@ import { EmptyState } from '@/components/empty-state';
 import { CardSkeleton } from '@/components/loading';
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
+import { ProductCardActions } from '@/components/product-card-actions';
 import { Reveal } from '@/components/reveal';
 import { Button } from '@/components/button';
 import { requestData, money, salePrice, type Product } from '@/lib/catalogue';
@@ -34,9 +33,7 @@ function OfferCard({ product, index }: { product: Product; index: number }) {
         <strong>{money(salePrice(product))}</strong>
         <del>{money(product.price)}</del>
       </div>
-      <Link href="/shop" className="button button-primary">
-        Shop Now <ArrowUpRight size={16} aria-hidden="true" />
-      </Link>
+      <ProductCardActions product={product} />
     </Reveal>
   );
 }

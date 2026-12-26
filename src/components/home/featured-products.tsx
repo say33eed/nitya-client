@@ -5,54 +5,15 @@ import { notify } from '@/components/toast';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useAuthPrompt } from '@/components/auth-prompt';
+import { ProductCardActions } from '@/components/product-card-actions';
 import { Reveal } from '@/components/reveal';
-import { Plus, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { Button } from '@/components/button';
-import { authClient } from '@/lib/auth-client';
 import { requestData, money, salePrice, type Product } from '@/lib/catalogue';
 import styles from './featured-products.module.css';
 
 function ProductCard({ product, index }: { product: Product; index: number }) {
-  const openAuth = useAuthPrompt();
-  const { data, isPending } = authClient.useSession();
-  const [busy, setBusy] = useState(false);
-  const setMessage = useCallback((message: string) => {
-    if (message)
-      notify(
-        /^(Added|Password updated|If your account exists|\d+ units added to your cart)/.test(
-          message,
-        )
-          ? 'success'
-          : /^\d+ units added\./.test(message)
-            ? 'warning'
-            : 'error',
-        message,
-      );
-  }, []);
   const [imageFailed, setImageFailed] = useState(false);
-  async function add() {
-    if (busy || isPending) return;
-    if (!data?.user) {
-      openAuth('/');
-      return;
-    }
-    setBusy(true);
-    setMessage('');
-    try {
-      await requestData('/api/cart', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ productId: product._id }),
-      });
-      window.dispatchEvent(new Event('nitya-cart-change'));
-      setMessage('Added to cart.');
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Unable to add product.');
-    } finally {
-      setBusy(false);
-    }
-  }
   return (
     <Reveal as="article" className={styles.card} index={index} lift>
       <div className={styles.media}>
@@ -81,14 +42,7 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
         <strong>{money(salePrice(product))}</strong>
         {product.discount > 0 && <del>{money(product.price)}</del>}
       </div>
-      <Button
-        variant="accent"
-        disabled={isPending || product.stock < 1}
-        loading={busy}
-        onClick={() => void add()}
-      >
-        <Plus size={16} /> Add to Cart
-      </Button>
+      <ProductCardActions product={product} />
     </Reveal>
   );
 }
