@@ -1,0 +1,37 @@
+.order-tracking {
+  width: min(440px, 100%);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.order-tracking-list {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0;
+}
+.order-tracking-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.order-tracking-list li > span {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--muted);
+}
+.order-tracking-list li > .tracking-active {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+.order-tracking-list p {
+  margin: 4px 0;
+  font-size: 12px;
+}
+.order-tracking > p {
+  margin: 8px 0;
+}
