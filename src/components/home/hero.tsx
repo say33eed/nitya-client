@@ -3,7 +3,7 @@
 import { useEffect, useState, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play } from 'lucide-react';
+import { ArrowUpRight, Pause, Play } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import styles from './hero.module.css';
 
@@ -35,10 +35,10 @@ const interval = 3000;
 export function Hero() {
   const [active, setActive] = useState(0);
   const [settledImages, setSettledImages] = useState<string[]>([]);
-  const [playing, setPlaying] = useState(true);
+  const [paused, setPaused] = useState(false);
   const reduced = useReducedMotion();
   const touch = useRef<number | null>(null);
-  const rotating = playing && !reduced;
+  const rotating = !paused && !reduced;
   const slide = slides[active] ?? slides[0];
 
   useEffect(() => {
@@ -72,26 +72,37 @@ export function Hero() {
       }}
     >
       <div className={styles.stage}>
-        <div className={styles.copy} aria-live={rotating ? 'off' : 'polite'}>
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={active}
-              initial={reduced ? false : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduced ? { opacity: 1 } : { opacity: 0, y: -6 }}
-              transition={{ duration: reduced ? 0 : 0.25, ease: 'easeOut' }}
-              className={styles.words}
-            >
-              <p className={styles.label}>
-                0{active + 1} / {slide.label}
-              </p>
-              <h1>{slide.title}</h1>
-              <p className={styles.description}>{slide.description}</p>
-              <Link href="/shop" className="button button-accent button-lg">
-                Shop Now <ArrowUpRight size={19} aria-hidden="true" />
-              </Link>
-            </motion.div>
-          </AnimatePresence>
+        <div className={styles.copy}>
+          <div className={styles.textStage} aria-live={rotating ? 'off' : 'polite'}>
+            {slides.map((item, index) => (
+              <div key={item.image} className={styles.words} aria-hidden="true" inert>
+                <p className={styles.label}>
+                  0{index + 1} / {item.label}
+                </p>
+                <h1>{item.title}</h1>
+                <p className={styles.description}>{item.description}</p>
+              </div>
+            ))}
+            <AnimatePresence initial={false}>
+              <motion.div
+                key={active}
+                initial={reduced ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                transition={{ duration: reduced ? 0 : 0.32, ease: 'easeOut' }}
+                className={`${styles.words} ${styles.activeWords}`}
+              >
+                <p className={styles.label}>
+                  0{active + 1} / {slide.label}
+                </p>
+                <h1>{slide.title}</h1>
+                <p className={styles.description}>{slide.description}</p>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+          <Link href="/shop" className="button button-accent button-lg">
+            Shop Now <ArrowUpRight size={19} aria-hidden="true" />
+          </Link>
         </div>
         <div className={styles.visual}>
           {slides.map((item, index) => (
@@ -137,7 +148,20 @@ export function Hero() {
         </div>
       </div>
       <div className={styles.controls}>
-        <span className={styles.counter}>0{active + 1} / 03</span>
+        {!reduced && (
+          <button
+            type="button"
+            className={styles.playback}
+            aria-label={paused ? 'Resume slideshow' : 'Pause slideshow'}
+            onClick={() => setPaused((value) => !value)}
+          >
+            {paused ? (
+              <Play size={16} aria-hidden="true" />
+            ) : (
+              <Pause size={16} aria-hidden="true" />
+            )}
+          </button>
+        )}
         <div className={styles.progress}>
           {slides.map((item, index) => (
             <button
@@ -162,32 +186,6 @@ export function Hero() {
             </button>
           ))}
         </div>
-        <button
-          type="button"
-          className={styles.control}
-          aria-label="Previous slide"
-          onClick={() => navigate(-1)}
-        >
-          <ArrowLeft size={19} />
-        </button>
-        <button
-          type="button"
-          className={styles.control}
-          aria-label="Next slide"
-          onClick={() => navigate(1)}
-        >
-          <ArrowRight size={19} />
-        </button>
-        {!reduced && (
-          <button
-            type="button"
-            className={styles.control}
-            aria-label={playing ? 'Pause slideshow' : 'Play slideshow'}
-            onClick={() => setPlaying((value) => !value)}
-          >
-            {playing ? <Pause size={18} /> : <Play size={18} />}
-          </button>
-        )}
       </div>
     </section>
   );
