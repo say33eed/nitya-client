@@ -1,4 +1,5 @@
 'use client';
+import { FailureState } from '@/components/failure-state';
 import { ChartSkeleton } from '@/components/loading';
 import { useEffect, useState } from 'react';
 import {
@@ -40,23 +41,38 @@ const metrics = [
 ] as const;
 export function AdminOverview() {
   const [revision, setRevision] = useState(0);
-  const [result, setResult] = useState<Stats | 'error' | null>(null);
+  const [error, setError] = useState('');
+  const [result, setResult] = useState<Stats | null>(null);
   useEffect(() => {
     const controller = new AbortController();
     requestData<Stats>('/api/admin/overview', { signal: controller.signal })
       .then((data) => {
         if (!controller.signal.aborted) setResult(data);
       })
-      .catch(() => {
-        if (!controller.signal.aborted) setResult('error');
+      .catch((cause: unknown) => {
+        if (!controller.signal.aborted)
+          setError(cause instanceof Error ? cause.message : 'Unable to load overview.');
       });
     return () => controller.abort();
   }, [revision]);
   function refresh() {
+    setError('');
     setResult(null);
     setRevision((value) => value + 1);
   }
-  const data = result && result !== 'error' ? result : null;
+  if (error)
+    return (
+      <FailureState
+        error={error}
+        title="Unable to load platform overview."
+        retry={() => {
+          setError('');
+          setResult(null);
+          setRevision((v) => v + 1);
+        }}
+      />
+    );
+  const data = result;
   const distribution = data ? orderDistribution(data.statusCounts) : [];
   return (
     <section
@@ -67,10 +83,9 @@ export function AdminOverview() {
       <div className="admin-overview-toolbar">
         <h2>Platform overview</h2>
         <Button variant="outline" disabled={result === null} onClick={refresh}>
-          <RefreshCw size={16} /> {result === 'error' ? 'Retry' : 'Refresh'}
+          <RefreshCw size={16} /> Refresh
         </Button>
       </div>
-      {result === 'error' && <p role="alert">Unable to load overview. Please retry.</p>}
       <div className="admin-metrics">
         {metrics.map(({ key, label, icon: Icon, note }) => (
           <WorkspaceTile key={key} title={label} hero={key === 'revenue'}>

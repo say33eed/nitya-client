@@ -1,4 +1,5 @@
 'use client';
+import { FailureState } from '@/components/failure-state';
 import { EmptyState } from '@/components/empty-state';
 import { CartSkeleton } from '@/components/loading';
 import { notify } from '@/components/toast';
@@ -17,7 +18,6 @@ export function CartView() {
   const [error, setErrorState] = useState('');
   const setError = useCallback((message: string) => {
     setErrorState(message);
-    if (message) notify('error', message);
   }, []);
   const [busy, setBusy] = useState(false);
   const [revision, setRevision] = useState(0);
@@ -52,7 +52,9 @@ export function CartView() {
       );
       setItems(await requestData<CartItem[]>('/api/cart'));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to update cart.');
+      const message = err instanceof Error ? err.message : 'Unable to update cart.';
+      notify('error', message);
+      setError(message);
     } finally {
       window.dispatchEvent(new Event('nitya-cart-change'));
       setBusy(false);
@@ -71,26 +73,22 @@ export function CartView() {
         <p className="muted-text">Personal workspace</p>
         <h1>My cart.</h1>
         <p className="muted-text">
-          {items ? `${count} items in your basket` : 'Your shopping basket'}
+          {items && !error ? `${count} items in your basket` : 'Your shopping basket'}
         </p>
       </header>
       {error && (
-        <div role="alert" className={styles.error}>
-          {error}{' '}
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={busy}
-            onClick={() => {
-              setError('');
-              setRevision((v) => v + 1);
-            }}
-          >
-            Retry
-          </Button>
-        </div>
+        <FailureState
+          error={error}
+          title="Unable to confirm your cart."
+          busy={busy}
+          retry={() => {
+            setError('');
+            setItems(null);
+            setRevision((v) => v + 1);
+          }}
+        />
       )}
-      {items === null ? (
+      {error ? null : items === null ? (
         !error && <CartSkeleton />
       ) : items.length === 0 ? (
         <EmptyState

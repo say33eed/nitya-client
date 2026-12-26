@@ -87,12 +87,22 @@ export function AuthForm({
           image: photo || undefined,
           requestedRole: role,
         });
-        if (result.error) throw new Error(result.error.message || 'Registration failed.');
+        if (result.error)
+          throw new Error(
+            result.error.status >= 500
+              ? 'Registration is temporarily unavailable. Please try again.'
+              : result.error.message || 'Registration failed.',
+          );
         notify('success', 'Account created successfully.', true);
         window.location.assign('/login?registered=1&next=' + encodeURIComponent(destination()));
       } else if (mode === 'login') {
         const result = await authClient.signIn.email({ email, password });
-        if (result.error) throw new Error(result.error.message || 'Sign in failed.');
+        if (result.error)
+          throw new Error(
+            result.error.status >= 500
+              ? 'Sign in is temporarily unavailable. Please try again.'
+              : result.error.message || 'Sign in failed.',
+          );
         notify('success', 'Signed in successfully.', true);
         window.location.assign(destination());
       } else {
@@ -135,7 +145,9 @@ export function AuthForm({
       }
     } catch (error) {
       setMessage(
-        error instanceof Error ? error.message : 'Something went wrong. Please try again.',
+        error instanceof Error && !(error instanceof TypeError)
+          ? error.message
+          : 'Unable to connect to the account service. Please try again.',
       );
     } finally {
       setBusy(false);
@@ -159,12 +171,22 @@ export function AuthForm({
         callbackURL: callback.href,
         errorCallbackURL:
           window.location.origin +
-          '/register?oauthError=1&next=' +
+          (register ? '/register' : '/login') +
+          '?oauthError=1&next=' +
           encodeURIComponent(destination()),
       });
-      if (result.error) throw new Error(result.error.message || 'Google sign in failed.');
+      if (result.error)
+        throw new Error(
+          result.error.status >= 500
+            ? 'Google sign in is temporarily unavailable. Please try again.'
+            : result.error.message || 'Google sign in failed.',
+        );
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Google sign in failed.');
+      setMessage(
+        error instanceof Error && !(error instanceof TypeError)
+          ? error.message
+          : 'Unable to connect to Google sign in. Please try again.',
+      );
     } finally {
       setGoogleBusy(false);
     }
@@ -191,6 +213,11 @@ export function AuthForm({
               ? 'Get back to your everyday essentials.'
               : 'Your everyday essentials are just a few clicks away.'}
         </p>
+        {oauthError && (
+          <p className="auth-recovery-notice" role="alert">
+            Google authentication could not complete. Try again or continue with email.
+          </p>
+        )}
         {register && (
           <div className="auth-label">
             Account type

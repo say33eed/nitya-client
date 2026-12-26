@@ -1,4 +1,5 @@
 'use client';
+import { FailureState } from '@/components/failure-state';
 import { EmptyState } from '@/components/empty-state';
 import { RecordSkeleton } from '@/components/loading';
 import { notify } from '@/components/toast';
@@ -29,7 +30,6 @@ export function CustomerOrders() {
   const [error, setErrorState] = useState('');
   const setError = useCallback((message: string) => {
     setErrorState(message);
-    if (message) notify('error', message);
   }, []);
   const setNotice = useCallback((message: string) => {
     if (message) notify('success', message);
@@ -93,7 +93,7 @@ export function CustomerOrders() {
       setNotice('Order cancelled successfully.');
       refresh();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Unable to cancel order.');
+      notify('error', e instanceof Error ? e.message : 'Unable to cancel order.');
       setConfirm(null);
     } finally {
       setBusy(false);
@@ -112,12 +112,12 @@ export function CustomerOrders() {
         </Button>
       </div>
       {error && (
-        <p role="alert">
-          {error}{' '}
-          <Button variant="outline" disabled={busy} onClick={refresh}>
-            Retry
-          </Button>
-        </p>
+        <FailureState
+          error={error}
+          title="Unable to load your orders."
+          busy={busy}
+          retry={refresh}
+        />
       )}
       {!rows && !error && (
         <div className="manager-orders-panel" aria-busy="true">

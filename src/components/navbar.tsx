@@ -113,6 +113,7 @@ function Navigation({ pathname }: { pathname: string }) {
   const cartData = cart?.owner === customerId ? cart : null;
   const cartItems = cartData?.items ?? [];
   const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+  const cartCountLabel = !cartData || cartData.failed ? '—' : String(cartCount);
   useEffect(() => {
     if (!customerId) return;
     let controller: AbortController | undefined;
@@ -346,7 +347,11 @@ function Navigation({ pathname }: { pathname: string }) {
               <button
                 type="button"
                 className="nav-icon nav-cart nav-cart-toggle"
-                aria-label={`Cart, ${cartCount} products`}
+                aria-label={
+                  !cartData || cartData.failed
+                    ? 'Cart, count unavailable'
+                    : `Cart, ${cartCount} products`
+                }
                 aria-expanded={open === 'cart'}
                 aria-controls="nav-cart-preview"
                 onClick={(event) => {
@@ -363,7 +368,7 @@ function Navigation({ pathname }: { pathname: string }) {
               >
                 <ShoppingCart size={21} />
                 <span className="nav-cart-count" aria-hidden="true">
-                  {cartCount}
+                  {cartCountLabel}
                 </span>
               </button>
               <div
@@ -373,10 +378,16 @@ function Navigation({ pathname }: { pathname: string }) {
               >
                 <div className="nav-cart-heading">
                   <strong>My Cart</strong>
-                  <span aria-live="polite">{cartCount} items</span>
+                  <span aria-live="polite">
+                    {cartData && !cartData.failed
+                      ? `${cartCount} items`
+                      : cartData?.failed
+                        ? 'Unavailable'
+                        : 'Loading…'}
+                  </span>
                 </div>
                 {cartData?.failed ? (
-                  <div className="nav-cart-message" role="status">
+                  <div className="nav-cart-message nav-recovery-message" role="alert">
                     Unable to load cart.
                     <button
                       type="button"
@@ -454,7 +465,11 @@ function Navigation({ pathname }: { pathname: string }) {
             <Link
               href="/cart"
               className="nav-icon nav-cart"
-              aria-label={`Cart, ${customerId ? cartCount : 0} products`}
+              aria-label={
+                customerId && (!cartData || cartData.failed)
+                  ? 'Cart, count unavailable'
+                  : `Cart, ${customerId ? cartCount : 0} products`
+              }
               onClick={(event) => {
                 setOpen(null);
                 if (isPending) event.preventDefault();
@@ -466,7 +481,7 @@ function Navigation({ pathname }: { pathname: string }) {
             >
               <ShoppingCart size={21} />
               <span className="nav-cart-count" aria-hidden="true">
-                {customerId ? cartCount : 0}
+                {customerId ? cartCountLabel : 0}
               </span>
             </Link>
           )}
@@ -810,7 +825,10 @@ function NavbarSearch({
         </button>
       </form>
       <div className="nav-search-panel" hidden={!visible}>
-        <div role="status" className="nav-search-status">
+        <div
+          role="status"
+          className={`nav-search-status${current?.error ? ' nav-recovery-message' : ''}`}
+        >
           {!current
             ? 'Searching groceries…'
             : current.error
@@ -1025,7 +1043,7 @@ function CategoryNavigation({
             {selected === '' && <Check className="nav-category-check" size={16} />}
           </Link>
           {failed ? (
-            <div className="nav-category-label" role="alert">
+            <div className="nav-category-label nav-recovery-message" role="alert">
               Unable to load categories.{' '}
               <button
                 type="button"

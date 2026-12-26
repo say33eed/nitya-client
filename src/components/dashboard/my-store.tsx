@@ -1,4 +1,5 @@
 'use client';
+import { FailureState } from '@/components/failure-state';
 import { EmptyState } from '@/components/empty-state';
 import { RecordSkeleton } from '@/components/loading';
 import { notify } from '@/components/toast';
@@ -19,7 +20,6 @@ export function MyStore() {
   const [error, setErrorState] = useState('');
   const setError = useCallback((message: string) => {
     setErrorState(message);
-    if (message) notify('error', message);
   }, []);
   const setNotice = useCallback((message: string) => {
     if (message) notify('success', message);
@@ -52,7 +52,7 @@ export function MyStore() {
       setNotice('Product deleted successfully.');
       refresh();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Unable to delete product.');
+      notify('error', e instanceof Error ? e.message : 'Unable to delete product.');
     } finally {
       setBusy(false);
     }
@@ -77,18 +77,18 @@ export function MyStore() {
         <p className="muted-text">Manage your store catalogue.</p>
       </header>
       <div className="store-toolbar">
-        <span>{rows?.length ?? 0} products</span>
+        <span>{rows ? rows.length : '—'} products</span>
         <Link className="button button-primary" href="/dashboard?view=add-products">
           Add products
         </Link>
       </div>
       {error && (
-        <p role="alert">
-          {error}{' '}
-          <Button variant="outline" onClick={refresh}>
-            Retry
-          </Button>
-        </p>
+        <FailureState
+          error={error}
+          title="Unable to load store products."
+          busy={busy}
+          retry={refresh}
+        />
       )}
       {!rows && !error && <RecordSkeleton label="Loading store products" />}
       {!error && rows?.length === 0 && (
@@ -101,75 +101,76 @@ export function MyStore() {
         />
       )}
       <div className="store-list">
-        {rows?.map((product) => (
-          <article className="store-row" key={product._id}>
-            <Image
-              src={product.image}
-              alt={product.name}
-              width={96}
-              height={96}
-              unoptimized
-              className="store-photo"
-            />
-            <div className="store-info">
-              <h2>{product.name}</h2>
-              <p>
-                {product.category} · {product.unit}
-              </p>
-              <p>{product.description}</p>
-            </div>
-            <div>
-              <strong>{money(salePrice(product))}</strong>
-              {product.discount > 0 && (
+        {!error &&
+          rows?.map((product) => (
+            <article className="store-row" key={product._id}>
+              <Image
+                src={product.image}
+                alt={product.name}
+                width={96}
+                height={96}
+                unoptimized
+                className="store-photo"
+              />
+              <div className="store-info">
+                <h2>{product.name}</h2>
                 <p>
-                  <s>{money(product.price)}</s>
+                  {product.category} · {product.unit}
                 </p>
-              )}
-              <p>{product.stock} in stock</p>
-            </div>
-            <div className="store-actions">
-              {confirm === product._id ? (
-                <ConfirmationDialog
-                  label="Confirm product deletion"
-                  busy={busy}
-                  onClose={() => setConfirm(null)}
-                >
-                  <p>Delete this product?</p>
-                  <Button
-                    variant="destructive"
-                    loading={busy}
-                    onClick={() => void remove(product._id)}
+                <p>{product.description}</p>
+              </div>
+              <div>
+                <strong>{money(salePrice(product))}</strong>
+                {product.discount > 0 && (
+                  <p>
+                    <s>{money(product.price)}</s>
+                  </p>
+                )}
+                <p>{product.stock} in stock</p>
+              </div>
+              <div className="store-actions">
+                {confirm === product._id ? (
+                  <ConfirmationDialog
+                    label="Confirm product deletion"
+                    busy={busy}
+                    onClose={() => setConfirm(null)}
                   >
-                    Confirm delete
-                  </Button>
-                  <Button variant="outline" disabled={busy} onClick={() => setConfirm(null)}>
-                    Cancel
-                  </Button>
-                </ConfirmationDialog>
-              ) : (
-                <>
-                  <Button
-                    variant="outline"
-                    disabled={busy}
-                    onClick={() => {
-                      setEditing(product);
-                      setNotice('');
-                    }}
-                  >
-                    Edit
-                  </Button>
-                  <Button
-                    variant="destructive"
-                    disabled={busy}
-                    onClick={() => setConfirm(product._id)}
-                  >
-                    Delete
-                  </Button>
-                </>
-              )}
-            </div>
-          </article>
-        ))}
+                    <p>Delete this product?</p>
+                    <Button
+                      variant="destructive"
+                      loading={busy}
+                      onClick={() => void remove(product._id)}
+                    >
+                      Confirm delete
+                    </Button>
+                    <Button variant="outline" disabled={busy} onClick={() => setConfirm(null)}>
+                      Cancel
+                    </Button>
+                  </ConfirmationDialog>
+                ) : (
+                  <>
+                    <Button
+                      variant="outline"
+                      disabled={busy}
+                      onClick={() => {
+                        setEditing(product);
+                        setNotice('');
+                      }}
+                    >
+                      Edit
+                    </Button>
+                    <Button
+                      variant="destructive"
+                      disabled={busy}
+                      onClick={() => setConfirm(product._id)}
+                    >
+                      Delete
+                    </Button>
+                  </>
+                )}
+              </div>
+            </article>
+          ))}
       </div>
     </>
   );

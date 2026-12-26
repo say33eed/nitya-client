@@ -1,4 +1,6 @@
 'use client';
+import { FailureState } from '@/components/failure-state';
+import { ErrorPanel } from '@/components/error-page';
 import { EmptyState } from '@/components/empty-state';
 import { CartSkeleton } from '@/components/loading';
 import { notify } from '@/components/toast';
@@ -19,6 +21,8 @@ export function CheckoutView({ name, userId }: { name: string; userId: string })
   const [method, setMethod] = useState('cod');
   const [busy, setBusy] = useState(false);
   const [error, setErrorState] = useState('');
+  const [loadError, setLoadError] = useState('');
+  const [revision, setRevision] = useState(0);
   const setError = useCallback((message: string) => {
     setErrorState(message);
     if (message) notify('error', message);
@@ -39,8 +43,9 @@ export function CheckoutView({ name, userId }: { name: string; userId: string })
           else if (data.state === 'cancelled') notify('warning', 'Payment cancelled.');
           window.dispatchEvent(new Event('nitya-cart-change'));
         })
-        .catch(() => {
-          if (!controller.signal.aborted) setError('Unable to confirm payment. Refresh this page.');
+        .catch((cause: unknown) => {
+          if (!controller.signal.aborted)
+            setLoadError(cause instanceof Error ? cause.message : 'Unable to confirm payment.');
         });
     else
       void Promise.all([
@@ -74,11 +79,12 @@ export function CheckoutView({ name, userId }: { name: string; userId: string })
             }
           setItems(data);
         })
-        .catch(() => {
-          if (!controller.signal.aborted) setError('Unable to load checkout. Refresh this page.');
+        .catch((cause: unknown) => {
+          if (!controller.signal.aborted)
+            setLoadError(cause instanceof Error ? cause.message : 'Unable to load checkout.');
         });
     return () => controller.abort();
-  }, [receipt, storageKey, setError]);
+  }, [receipt, storageKey, revision]);
   function updateDelivery(value: Delivery) {
     setDelivery(value);
     try {
@@ -153,12 +159,26 @@ export function CheckoutView({ name, userId }: { name: string; userId: string })
         <h1>Checkout.</h1>
         <p className="muted-text">Delivery · Payment · Done</p>
       </header>
-      {error && (
-        <p role="alert" className={styles.error}>
-          {error}
-        </p>
-      )}
-      {state ? (
+      {error && <FailureState error={error} title="Checkout could not continue." />}
+      {loadError ? (
+        <FailureState
+          error={loadError}
+          title={receipt ? 'Unable to confirm payment.' : 'Unable to load checkout.'}
+          retry={() => {
+            setLoadError('');
+            setRevision((v) => v + 1);
+          }}
+        />
+      ) : state === 'failed' || state === 'cancelled' ? (
+        <ErrorPanel
+          compact
+          kind="error"
+          title={state === 'cancelled' ? 'Payment cancelled.' : 'Payment not completed.'}
+          description="Check your cart and order history before starting another payment."
+          backHref="/dashboard?view=cart"
+          backLabel="Back to cart"
+        />
+      ) : state ? (
         <div className={styles.empty}>
           <h2>
             {state === 'paid' || state === 'placed'

@@ -1681,3 +1681,52 @@ html {
     gap: 4px;
   }
 }
+
+/* Shared compact recovery surface for failed data sections. */
+.error-panel-compact {
+  width: 100%;
+  min-width: 0;
+  min-height: 220px;
+  padding: clamp(20px, 4vw, 36px) 16px;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.error-panel-compact .error-symbol {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+}
+.error-panel-compact h2 {
+  font-size: clamp(20px, 3vw, 26px);
+  font-weight: 400;
+  line-height: 1.25;
+}
+.error-panel-compact .error-copy {
+  font-size: 14px;
+  line-height: 1.6;
+  max-width: 48ch;
+}
+.error-panel-compact .error-actions:empty {
+  display: none;
+}
+
+.auth-recovery-notice {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 16px;
+  background: var(--surface);
+  color: var(--foreground);
+  font-size: 14px;
+}
+
+.nav-recovery-message {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  color: var(--secondary-text);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+.nav-recovery-message .button {
+  margin-top: 8px;
+}

@@ -1,9 +1,9 @@
 'use client';
+import { FailureState } from '@/components/failure-state';
 import { RecordSkeleton } from '@/components/loading';
 import { useEffect, useState } from 'react';
 import { UsersRound } from 'lucide-react';
 import { requestData } from '@/lib/catalogue';
-import { Button } from '../button';
 import { WorkspaceTile } from './shell';
 
 export function CustomerStat() {
@@ -15,8 +15,11 @@ export function CustomerStat() {
       .then((data) => {
         if (!controller.signal.aborted) setResult(data);
       })
-      .catch(() => {
-        if (!controller.signal.aborted) setResult({ error: 'Unable to load customer count.' });
+      .catch((cause: unknown) => {
+        if (!controller.signal.aborted)
+          setResult({
+            error: cause instanceof Error ? cause.message : 'Unable to load customer count.',
+          });
       });
     return () => controller.abort();
   }, [revision]);
@@ -29,18 +32,14 @@ export function CustomerStat() {
         {result === null ? (
           <RecordSkeleton label="Loading statistic" />
         ) : 'error' in result ? (
-          <>
-            <p role="alert">{result.error}</p>
-            <Button
-              variant="outline"
-              onClick={() => {
-                setResult(null);
-                setRevision((value) => value + 1);
-              }}
-            >
-              Retry
-            </Button>
-          </>
+          <FailureState
+            error={result.error}
+            title="Unable to load customer count."
+            retry={() => {
+              setResult(null);
+              setRevision((value) => value + 1);
+            }}
+          />
         ) : (
           <>
             <p className="workspace-stat-value">{result.total.toLocaleString('en-BD')}</p>

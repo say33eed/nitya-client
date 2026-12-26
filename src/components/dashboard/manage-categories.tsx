@@ -1,4 +1,5 @@
 'use client';
+import { FailureState } from '@/components/failure-state';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Image from 'next/image';
@@ -71,7 +72,7 @@ function CategoryEditor({
   const [choices, setChoices] = useState<Choice[] | null>(null);
   const [showChoices, setShowChoices] = useState(false);
   const [search, setSearch] = useState('');
-  const [choiceError, setChoiceError] = useState(false);
+  const [choiceError, setChoiceError] = useState('');
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -80,11 +81,11 @@ function CategoryEditor({
   async function browse() {
     setShowChoices(true);
     if (choices) return;
-    setChoiceError(false);
+    setChoiceError('');
     try {
       setChoices(await requestData<Choice[]>(base + '/images'));
     } catch (error) {
-      setChoiceError(true);
+      setChoiceError(error instanceof Error ? error.message : 'Unable to load product images.');
       notify('error', error instanceof Error ? error.message : 'Unable to load product images.');
     }
   }
@@ -284,9 +285,11 @@ function CategoryEditor({
             onChange={(event) => setSearch(event.target.value)}
           />
           {choiceError ? (
-            <Button variant="outline" onClick={() => void browse()}>
-              Retry
-            </Button>
+            <FailureState
+              error={choiceError}
+              title="Unable to load product images."
+              retry={() => void browse()}
+            />
           ) : !choices ? (
             <FormSkeleton />
           ) : (
@@ -394,12 +397,7 @@ export function ManageCategories({ role }: { role: 'manager' | 'admin' }) {
         />
       )}
       {error ? (
-        <section className="surface category-editor">
-          <p role="alert">{error}</p>
-          <Button variant="outline" onClick={reload}>
-            Retry
-          </Button>
-        </section>
+        <FailureState error={error} title="Unable to load categories." retry={reload} />
       ) : !rows ? (
         <div
           className="category-management-grid"

@@ -1,4 +1,5 @@
 'use client';
+import { FailureState } from '@/components/failure-state';
 import { RecordSkeleton } from '@/components/loading';
 import { notify } from '@/components/toast';
 import { useEffect, useState } from 'react';
@@ -44,7 +45,10 @@ export function AdminManagers({ userId }: { userId: string }) {
     const controller = new AbortController();
     requestData<User[]>('/api/admin/users', { signal: controller.signal })
       .then((data) => {
-        if (!controller.signal.aborted) setRows(data);
+        if (!controller.signal.aborted) {
+          setRows(data);
+          setError('');
+        }
       })
       .catch((cause: unknown) => {
         if (!controller.signal.aborted)
@@ -57,8 +61,9 @@ export function AdminManagers({ userId }: { userId: string }) {
           setAuditError('');
         }
       })
-      .catch(() => {
-        if (!controller.signal.aborted) setAuditError('Unable to load audit history.');
+      .catch((cause: unknown) => {
+        if (!controller.signal.aborted)
+          setAuditError(cause instanceof Error ? cause.message : 'Unable to load audit history.');
       });
     return () => controller.abort();
   }, [revision]);
@@ -89,22 +94,19 @@ export function AdminManagers({ userId }: { userId: string }) {
         <p className="muted-text">Manage roles, store approvals and account access.</p>
       </header>
       {error && (
-        <div role="alert">
-          <p>{error}</p>
-          <Button
-            variant="outline"
-            onClick={() => {
-              setError('');
-              setRevision((v) => v + 1);
-            }}
-          >
-            Retry list
-          </Button>
-        </div>
+        <FailureState
+          error={error}
+          title="Unable to load users."
+          retry={() => {
+            setError('');
+            setRows(null);
+            setRevision((v) => v + 1);
+          }}
+        />
       )}
       <div className="workspace-tile manager-list">
         {!rows && !error && <RecordSkeleton label="Loading users" />}
-        {rows?.length === 0 && <p>No registered users.</p>}
+        {!error && rows?.length === 0 && <p>No registered users.</p>}
         {rows && rows.length > 0 && (
           <>
             <div className="manager-row manager-table-head">
@@ -145,29 +147,33 @@ export function AdminManagers({ userId }: { userId: string }) {
       </div>
       <div className="workspace-tile manager-list">
         {auditError && (
-          <div role="alert">
-            <p>{auditError}</p>
-            <Button variant="outline" onClick={() => setRevision((value) => value + 1)}>
-              Retry
-            </Button>
-          </div>
+          <FailureState
+            error={auditError}
+            title="Unable to load audit history."
+            retry={() => {
+              setAuditError('');
+              setAudit(null);
+              setRevision((v) => v + 1);
+            }}
+          />
         )}
         {!audit && !auditError && <RecordSkeleton label="Loading activity" />}
-        {audit?.length === 0 && <p>No permission changes recorded yet.</p>}
-        {audit?.map((entry) => (
-          <article
-            key={entry.id}
-            className="border-b border-[var(--border)] py-4 last:border-0 break-words"
-          >
-            <strong>
-              {entry.actor.name} updated {entry.target.name}
-            </strong>
-            <p className="muted-text">{new Date(entry.createdAt).toLocaleString()}</p>
-            <p>
-              {describe(entry.before)} → {describe(entry.after)}
-            </p>
-          </article>
-        ))}
+        {!auditError && audit?.length === 0 && <p>No permission changes recorded yet.</p>}
+        {!auditError &&
+          audit?.map((entry) => (
+            <article
+              key={entry.id}
+              className="border-b border-[var(--border)] py-4 last:border-0 break-words"
+            >
+              <strong>
+                {entry.actor.name} updated {entry.target.name}
+              </strong>
+              <p className="muted-text">{new Date(entry.createdAt).toLocaleString()}</p>
+              <p>
+                {describe(entry.before)} → {describe(entry.after)}
+              </p>
+            </article>
+          ))}
       </div>
       {draft && (
         <ConfirmationDialog label="Manage account" busy={busy} onClose={() => setDraft(null)}>

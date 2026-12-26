@@ -1,4 +1,5 @@
 'use client';
+import { FailureState } from '@/components/failure-state';
 import { EmptyState } from '@/components/empty-state';
 import { RecordSkeleton } from '@/components/loading';
 import { useEffect, useState } from 'react';
@@ -68,12 +69,7 @@ export function AdminTransactions() {
       </div>
       <div className="workspace-tile manager-list" aria-busy={!rows && !error}>
         {error ? (
-          <div role="alert">
-            <p>{error}</p>
-            <Button variant="outline" onClick={refresh}>
-              Retry
-            </Button>
-          </div>
+          <FailureState error={error} title="Unable to load transactions." retry={refresh} />
         ) : !rows ? (
           <RecordSkeleton label="Loading transactions" />
         ) : rows.length === 0 ? (

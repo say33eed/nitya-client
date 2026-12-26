@@ -1,19 +1,19 @@
 'use client';
+import { FailureState } from '@/components/failure-state';
 import { EmptyState } from '@/components/empty-state';
 import { CardSkeleton } from '@/components/loading';
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { ProductCardActions } from '@/components/product-card-actions';
 import { Reveal } from '@/components/reveal';
-import { Button } from '@/components/button';
-import { requestData, money, salePrice, type Product } from '@/lib/catalogue';
+import { requestData, money, salePrice, formatDiscount, type Product } from '@/lib/catalogue';
 import styles from './special-offers.module.css';
 
 function OfferCard({ product, index }: { product: Product; index: number }) {
   const [failed, setFailed] = useState(false);
   return (
     <Reveal as="article" className={styles.card} index={index} lift>
-      <p className={styles.savings}>SAVE {product.discount}%</p>
+      <p className={styles.savings}>SAVE {formatDiscount(product.discount)}%</p>
       <div className={styles.media}>
         {product.image && !failed ? (
           <Image
@@ -40,7 +40,7 @@ function OfferCard({ product, index }: { product: Product; index: number }) {
 
 export function SpecialOffers() {
   const [products, setProducts] = useState<Product[] | null>(null);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
@@ -49,8 +49,9 @@ export function SpecialOffers() {
         if (!controller.signal.aborted)
           setProducts(rows.filter((p) => p.discount > 0 && p.discount <= 100 && p.stock > 0));
       })
-      .catch(() => {
-        if (!controller.signal.aborted) setError(true);
+      .catch((cause: unknown) => {
+        if (!controller.signal.aborted)
+          setError(cause instanceof Error ? cause.message : 'Unable to load offers.');
       });
     return () => controller.abort();
   }, [attempt]);
@@ -64,18 +65,14 @@ export function SpecialOffers() {
         </div>
       </Reveal>
       {error ? (
-        <div className={styles.state} role="alert">
-          Offers could not be loaded.{' '}
-          <Button
-            variant="outline"
-            onClick={() => {
-              setError(false);
-              setAttempt((n) => n + 1);
-            }}
-          >
-            Try again
-          </Button>
-        </div>
+        <FailureState
+          error={error}
+          title="Unable to load offers."
+          retry={() => {
+            setError('');
+            setAttempt((n) => n + 1);
+          }}
+        />
       ) : products === null ? (
         <div className={styles.grid} role="status" aria-label="Loading offers">
           {Array.from({ length: 4 }, (_, i) => (

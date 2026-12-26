@@ -1,4 +1,5 @@
 'use client';
+import { FailureState } from '@/components/failure-state';
 import { FormSkeleton } from '@/components/loading';
 import { notify } from '@/components/toast';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
@@ -118,17 +119,14 @@ export function AddProducts({
       {!options ? (
         <section className="surface product-form-panel">
           {error ? (
-            <>
-              <p role="alert">{error}</p>
-              <Button
-                onClick={() => {
-                  setError('');
-                  setRevision((n) => n + 1);
-                }}
-              >
-                Retry
-              </Button>
-            </>
+            <FailureState
+              error={error}
+              title="Unable to load product options."
+              retry={() => {
+                setError('');
+                setRevision((n) => n + 1);
+              }}
+            />
           ) : (
             <FormSkeleton />
           )}

@@ -1,4 +1,5 @@
 'use client';
+import { FailureState } from '@/components/failure-state';
 import { EmptyState } from '@/components/empty-state';
 import { CardSkeleton } from '@/components/loading';
 import { useEffect, useState, useCallback, useRef } from 'react';
@@ -243,10 +244,11 @@ export function Market() {
           ))}
         </div>
       ) : status === 'error' ? (
-        <div className={styles.empty} role="alert">
-          {error}
-          <Button onClick={() => setRetry((v) => v + 1)}>Retry</Button>
-        </div>
+        <FailureState
+          error={error}
+          title="Unable to load the market."
+          retry={() => setRetry((v) => v + 1)}
+        />
       ) : result.rows.length === 0 ? (
         search ||
         category ||

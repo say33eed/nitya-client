@@ -1,4 +1,5 @@
 'use client';
+import { FailureState } from '@/components/failure-state';
 import { EmptyState } from '@/components/empty-state';
 import { CardSkeleton } from '@/components/loading';
 import { useEffect, useState } from 'react';
@@ -7,7 +8,6 @@ import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { CategoryIcon } from '@/components/category-icon';
 import { Reveal } from '@/components/reveal';
-import { Button } from '@/components/button';
 import { requestData } from '@/lib/catalogue';
 import styles from './shop-categories.module.css';
 
@@ -46,14 +46,15 @@ function CategoryTile({ category, index }: { category: Category; index: number }
 
 export function ShopCategories() {
   const [categories, setCategories] = useState<Category[] | null>(null);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
     void requestData<Category[]>('/api/categories', { signal: controller.signal })
       .then(setCategories)
-      .catch(() => {
-        if (!controller.signal.aborted) setError(true);
+      .catch((cause: unknown) => {
+        if (!controller.signal.aborted)
+          setError(cause instanceof Error ? cause.message : 'Unable to load categories.');
       });
     return () => controller.abort();
   }, [attempt]);
@@ -65,18 +66,14 @@ export function ShopCategories() {
         <p>Everything you need, organized around your everyday life.</p>
       </Reveal>
       {error ? (
-        <div className={styles.state} role="alert">
-          Categories could not be loaded.{' '}
-          <Button
-            variant="outline"
-            onClick={() => {
-              setError(false);
-              setAttempt((n) => n + 1);
-            }}
-          >
-            Try again
-          </Button>
-        </div>
+        <FailureState
+          error={error}
+          title="Unable to load categories."
+          retry={() => {
+            setError('');
+            setAttempt((n) => n + 1);
+          }}
+        />
       ) : categories === null ? (
         <div className={styles.grid} role="status" aria-label="Loading categories">
           {Array.from({ length: 6 }, (_, i) => (

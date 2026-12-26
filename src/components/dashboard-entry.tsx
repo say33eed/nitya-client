@@ -13,7 +13,9 @@ import { AddProducts } from './dashboard/add-products';
 import { Button } from './button';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft, LockKeyhole } from 'lucide-react';
+import { ErrorPage } from './error-page';
+import { failureKind } from '@/lib/failure';
+import { dashboardView } from '@/lib/dashboard-view';
 import { useSearchParams } from 'next/navigation';
 import { authClient } from '@/lib/auth-client';
 import { AdminTransactions } from './dashboard/admin-transactions';
@@ -24,22 +26,15 @@ import { DashboardShell, WorkspaceTile } from './dashboard/shell';
 
 export function DashboardEntry({ view: initialView = 'overview' }: { view?: string }) {
   const params = useSearchParams();
-  const requested = params?.get('view') ?? (params ? 'overview' : initialView);
-  const requestedView = [
-    'overview',
-    'my-orders',
-    'checkout',
-    'cart',
-    'profile',
-    'managers',
-    'transactions',
-    'add-products',
-    'my-store',
-    'manage-orders',
-    'categories',
-  ].includes(requested)
-    ? requested
-    : 'overview';
+  const requested = dashboardView(
+    params
+      ? params.getAll('view').length > 1
+        ? params.getAll('view')
+        : params.get('view')
+      : initialView,
+  );
+  const knownView = requested !== null;
+  const requestedView = requested ?? 'overview';
   const { data, isPending, error, refetch } = authClient.useSession();
   const role = data?.user.role;
   const allowed = [
@@ -55,56 +50,66 @@ export function DashboardEntry({ view: initialView = 'overview' }: { view?: stri
             : []
       : []),
   ];
-  const view = !data || allowed.includes(requestedView) ? requestedView : 'overview';
-  if (isPending) return <WorkspaceSkeleton view={view} />;
-  if (error)
+  const view = requestedView;
+  const query = params?.toString();
+  const next = query
+    ? `/dashboard?${query}`
+    : view === 'overview'
+      ? '/dashboard'
+      : `/dashboard?view=${view}`;
+  if (!knownView)
     return (
-      <main className="workspace-loading">
-        <p role="alert">Unable to load your account.</p>
-        <Button onClick={() => void refetch()}>Retry</Button>
-      </main>
+      <ErrorPage
+        kind="not-found"
+        dashboard
+        title="Workspace page not found."
+        description="This dashboard section does not exist."
+      />
     );
-  if (!data) {
-    const query = params?.toString();
-    const next = query
-      ? `/dashboard?${query}`
-      : view === 'overview'
-        ? '/dashboard'
-        : `/dashboard?view=${view}`;
+  if (isPending) return <WorkspaceSkeleton view={view} />;
+  if (error) {
+    const kind = failureKind(typeof error.status === 'number' ? error.status : 0);
     return (
-      <main className="error-page" aria-labelledby="dashboard-access-title">
-        <div className="error-panel">
-          <div className="error-symbol">
-            <LockKeyhole size={34} strokeWidth={1.5} aria-hidden="true" />
-          </div>
-          <p className="error-kicker">Your workspace</p>
-          <h1 id="dashboard-access-title">Sign in to continue.</h1>
-          <p className="error-copy">Access your dashboard and manage your account securely.</p>
-          <div className="error-actions">
-            <Link
-              className="button button-accent button-md"
-              href={`/login?next=${encodeURIComponent(next)}`}
-            >
-              Sign in
-            </Link>
-            <Link className="button button-outline button-md" href="/">
-              <ArrowLeft size={17} aria-hidden="true" />
-              Back to home
-            </Link>
-          </div>
-        </div>
-      </main>
+      <ErrorPage
+        kind={kind === 'not-found' ? 'unavailable' : kind}
+        signInNext={next}
+        retry={() => void refetch()}
+        title={
+          kind === 'unavailable' || kind === 'error' || kind === 'not-found'
+            ? 'Unable to load your account.'
+            : undefined
+        }
+      />
     );
   }
-  const user = data.user;
-  if (user.blocked === true)
+  if (!data)
     return (
-      <main className="workspace-loading">
-        <p role="alert">Your account is blocked.</p>
-      </main>
+      <ErrorPage
+        kind="sign-in"
+        signInNext={next}
+        description="Access your dashboard and manage your account securely."
+      />
+    );
+  const user = data.user;
+  if (user.blocked === true) return <ErrorPage kind="blocked" />;
+  if (!allowed.includes(view))
+    return (
+      <ErrorPage
+        kind="forbidden"
+        dashboard
+        description={
+          user.role === 'manager' && (!user.active || !user.storeId)
+            ? 'Your store manager account is awaiting approval or store assignment.'
+            : undefined
+        }
+      />
     );
   return (
-    <DashboardShell role={user.role ?? 'customer'} active={user.active === true} view={view}>
+    <DashboardShell
+      role={user.role ?? 'customer'}
+      active={user.active === true && (user.role !== 'manager' || Boolean(user.storeId))}
+      view={view}
+    >
       {view === 'my-orders' && user.role === 'customer' && user.active === true ? (
         <CustomerOrders key={user.id} />
       ) : view === 'checkout' && user.role === 'customer' && user.active === true ? (
@@ -157,7 +162,7 @@ export function DashboardEntry({ view: initialView = 'overview' }: { view?: stri
             <div className="workspace-bento">
               <WorkspaceTile hero title="Your workspace">
                 <p>
-                  {user.role === 'manager' && !user.active
+                  {user.role === 'manager' && (!user.active || !user.storeId)
                     ? 'Your store manager account is awaiting approval.'
                     : 'Your account is ready.'}
                 </p>

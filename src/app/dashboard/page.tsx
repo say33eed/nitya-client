@@ -1,21 +1,13 @@
 import { DashboardEntry } from '@/components/dashboard-entry';
-export default async function Page({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
-  const { view } = await searchParams;
-  return (
-    <DashboardEntry
-      view={
-        view === 'my-orders' ||
-        view === 'checkout' ||
-        view === 'cart' ||
-        view === 'profile' ||
-        view === 'managers' ||
-        view === 'transactions' ||
-        view === 'add-products' ||
-        view === 'my-store' ||
-        view === 'manage-orders'
-          ? view
-          : 'overview'
-      }
-    />
-  );
+import { dashboardView } from '@/lib/dashboard-view';
+import { notFound } from 'next/navigation';
+
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ view?: string | string[] }>;
+}) {
+  const view = dashboardView((await searchParams).view);
+  if (view === null) notFound();
+  return <DashboardEntry view={view} />;
 }

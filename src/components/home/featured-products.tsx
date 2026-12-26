@@ -1,15 +1,14 @@
 'use client';
+import { FailureState } from '@/components/failure-state';
 import { EmptyState } from '@/components/empty-state';
 import { CardSkeleton } from '@/components/loading';
-import { notify } from '@/components/toast';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ProductCardActions } from '@/components/product-card-actions';
 import { Reveal } from '@/components/reveal';
 import { ArrowUpRight } from 'lucide-react';
-import { Button } from '@/components/button';
-import { requestData, money, salePrice, type Product } from '@/lib/catalogue';
+import { requestData, money, salePrice, formatDiscount, type Product } from '@/lib/catalogue';
 import styles from './featured-products.module.css';
 
 function ProductCard({ product, index }: { product: Product; index: number }) {
@@ -29,7 +28,9 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
         ) : (
           <span>Image unavailable</span>
         )}
-        {product.discount > 0 && <span className={styles.discount}>−{product.discount}%</span>}
+        {product.discount > 0 && (
+          <span className={styles.discount}>−{formatDiscount(product.discount)}%</span>
+        )}
       </div>
       <p className={styles.meta}>
         {product.category} · {product.storeName}
@@ -48,11 +49,7 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
 }
 export function FeaturedProducts({ category }: { category?: string } = {}) {
   const [products, setProducts] = useState<Product[] | null>(null);
-  const [error, setErrorState] = useState(false);
-  const setError = useCallback((failed: boolean) => {
-    setErrorState(failed);
-    if (failed) notify('error', 'Unable to load featured products.');
-  }, []);
+  const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
@@ -61,8 +58,9 @@ export function FeaturedProducts({ category }: { category?: string } = {}) {
       { signal: controller.signal },
     )
       .then(setProducts)
-      .catch(() => {
-        if (!controller.signal.aborted) setError(true);
+      .catch((cause: unknown) => {
+        if (!controller.signal.aborted)
+          setError(cause instanceof Error ? cause.message : 'Unable to load products.');
       });
     return () => controller.abort();
   }, [attempt, category, setError]);
@@ -79,18 +77,14 @@ export function FeaturedProducts({ category }: { category?: string } = {}) {
         </Link>
       </Reveal>
       {error ? (
-        <div role="alert" className={styles.state}>
-          Products could not be loaded.{' '}
-          <Button
-            variant="outline"
-            onClick={() => {
-              setError(false);
-              setAttempt((n) => n + 1);
-            }}
-          >
-            Try again
-          </Button>
-        </div>
+        <FailureState
+          error={error}
+          title="Unable to load products."
+          retry={() => {
+            setError('');
+            setAttempt((n) => n + 1);
+          }}
+        />
       ) : products === null ? (
         <div className={styles.grid} role="status" aria-label="Loading products">
           {Array.from({ length: 8 }, (_, i) => (

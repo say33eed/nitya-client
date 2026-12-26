@@ -1,38 +1,58 @@
 import { fetchWithAccess } from '@/lib/api-access';
 import { cookies } from 'next/headers';
-import { notFound, redirect } from 'next/navigation';
-import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import { apiOrigin } from '@/config/env.mjs';
 import type { Product } from '@/lib/catalogue';
+import { failureKind } from '@/lib/failure';
 import { ProductStudio } from '@/components/shop/product-studio';
+import { ErrorPage } from '@/components/error-page';
+
 export const dynamic = 'force-dynamic';
+
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const origin = apiOrigin(process.env.API_ORIGIN);
+  const next = `/shop/${encodeURIComponent(id)}`;
   let response: Response;
   try {
+    const origin = apiOrigin(process.env.API_ORIGIN);
     ({ response } = await fetchWithAccess(
       new URL(`/api/products/${encodeURIComponent(id)}`, origin),
       new Headers({ cookie: (await cookies()).toString() }),
     ));
   } catch {
     return (
-      <main className="dashboard-page">
-        <h1>Unable to load product</h1>
-        <Link href="/shop">Back to market</Link>
-      </main>
+      <ErrorPage
+        kind="unavailable"
+        title="Unable to load product."
+        retryCurrent
+        backHref="/shop"
+        backLabel="Back to shop"
+      />
     );
   }
-  if (response.status === 401)
-    redirect('/shop?authNext=' + encodeURIComponent(`/shop/${encodeURIComponent(id)}`));
   if (response.status === 404) notFound();
-  if (!response.ok)
+  if (!response.ok) {
+    const kind = failureKind(response.status);
     return (
-      <main className="dashboard-page">
-        <h1>Product unavailable</h1>
-        <Link href="/shop">Back to market</Link>
-      </main>
+      <ErrorPage
+        kind={kind}
+        signInNext={next}
+        retryCurrent={kind === 'unavailable' || kind === 'error' || kind === 'rate-limit'}
+        backHref="/shop"
+        backLabel="Back to shop"
+      />
     );
-  const { data } = (await response.json()) as { data: Product };
-  return <ProductStudio product={data} />;
+  }
+  const body = (await response.json().catch(() => null)) as { data?: Product } | null;
+  if (!body?.data || typeof body.data._id !== 'string')
+    return (
+      <ErrorPage
+        kind="unavailable"
+        title="Unable to load product."
+        retryCurrent
+        backHref="/shop"
+        backLabel="Back to shop"
+      />
+    );
+  return <ProductStudio product={body.data} />;
 }

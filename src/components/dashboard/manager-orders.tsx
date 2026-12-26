@@ -1,4 +1,5 @@
 'use client';
+import { FailureState } from '@/components/failure-state';
 import { EmptyState } from '@/components/empty-state';
 import { RecordSkeleton } from '@/components/loading';
 import { notify } from '@/components/toast';
@@ -34,7 +35,6 @@ export function ManagerOrders() {
   const [error, setErrorState] = useState('');
   const setError = useCallback((message: string) => {
     setErrorState(message);
-    if (message) notify('error', message);
   }, []);
   const setNotice = useCallback((message: string) => {
     if (message) notify('success', message);
@@ -75,7 +75,7 @@ export function ManagerOrders() {
       setNotice('Order status updated successfully.');
       refresh();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Unable to update order.');
+      notify('error', e instanceof Error ? e.message : 'Unable to update order.');
       setConfirm(null);
     } finally {
       setBusy(false);
@@ -88,18 +88,18 @@ export function ManagerOrders() {
         <p className="muted-text">Manage incoming orders from your store.</p>
       </header>
       <div className="manager-orders-toolbar">
-        <span>{rows?.length ?? 0} orders</span>
+        <span>{rows ? rows.length : '—'} orders</span>
         <Button variant="outline" disabled={busy} onClick={refresh}>
           <RefreshCw size={16} /> Refresh
         </Button>
       </div>
       {error && (
-        <p role="alert">
-          {error}{' '}
-          <Button variant="outline" disabled={busy} onClick={refresh}>
-            Retry
-          </Button>
-        </p>
+        <FailureState
+          error={error}
+          title="Unable to load incoming orders."
+          busy={busy}
+          retry={refresh}
+        />
       )}
       {!rows && !error && (
         <div className="manager-orders-panel" aria-busy="true">

@@ -1,3 +1,4 @@
+import { failureKind, readFailureMessages } from './failure.ts';
 export type Product = {
   _id: string;
   name: string;
@@ -12,6 +13,11 @@ export type Product = {
 };
 export type CartItem = { _id: string; quantity: number; product: Product };
 export const money = (price: number) => `৳${price.toFixed(2).replace(/\.00$/, '')}`;
+const discountFormatter = new Intl.NumberFormat('en-US', {
+  maximumFractionDigits: 2,
+  roundingMode: 'trunc',
+});
+export const formatDiscount = (discount: number) => discountFormatter.format(discount);
 export const salePrice = (product: Product) =>
   Math.round(product.price * (100 - product.discount)) / 100;
 function failureMessage(status: number, cartMutation: boolean): string {
@@ -36,6 +42,7 @@ function failureMessage(status: number, cartMutation: boolean): string {
 }
 
 export async function requestData<T>(path: string, options?: RequestInit): Promise<T> {
+  const read = ['GET', 'HEAD'].includes((options?.method ?? 'GET').toUpperCase());
   const cartMutation =
     /^\/api\/cart(?:\/|$|\?)/.test(path) &&
     !['GET', 'HEAD'].includes((options?.method ?? 'GET').toUpperCase());
@@ -45,18 +52,22 @@ export async function requestData<T>(path: string, options?: RequestInit): Promi
   } catch (error) {
     if (options?.signal?.aborted) throw error;
     throw new Error(
-      cartMutation
-        ? failureMessage(0, true)
-        : 'Unable to connect. Check your connection and try again.',
+      read
+        ? readFailureMessages.unavailable
+        : cartMutation
+          ? failureMessage(0, true)
+          : 'Unable to connect. Check your connection and try again.',
     );
   }
   const body = await response.json().catch(() => null);
   if (!response.ok || !body || !('data' in Object(body))) {
     const message = body?.error?.message;
     throw new Error(
-      response.status < 500 && typeof message === 'string' && message.trim()
-        ? message
-        : failureMessage(response.status, cartMutation),
+      read || [401, 403, 429].includes(response.status)
+        ? readFailureMessages[failureKind(response.ok ? 502 : response.status)]
+        : response.status < 500 && typeof message === 'string' && message.trim()
+          ? message
+          : failureMessage(response.status, cartMutation),
     );
   }
   return body.data as T;
