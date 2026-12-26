@@ -21,14 +21,15 @@
 }
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+  grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
   gap: 24px;
   align-items: start;
 }
 .photo {
   position: relative;
-  min-height: 540px;
-  aspect-ratio: 4/5;
+  min-height: 0;
+  aspect-ratio: 1;
+  max-height: 560px;
   overflow: hidden;
   border-radius: 18px;
   background: var(--muted);
@@ -181,6 +182,7 @@
   .photo {
     min-height: 0;
     aspect-ratio: 16/9;
+    max-height: none;
   }
 }
 @media (max-width: 540px) {
