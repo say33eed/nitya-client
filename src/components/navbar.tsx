@@ -896,7 +896,9 @@ function CategoryNavigation({
   onHoverChange?: (visible: boolean) => void;
   mobile?: boolean;
 }) {
-  const [categories, setCategories] = useState<{ name: string }[] | null>(null);
+  const [categories, setCategories] = useState<{ name: string; icon?: string | null }[] | null>(
+    null,
+  );
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const root = useRef<HTMLDivElement>(null);
@@ -916,7 +918,9 @@ function CategoryNavigation({
   useEffect(() => {
     if (!expanded) return;
     const controller = new AbortController();
-    void requestData<{ name: string }[]>('/api/categories', { signal: controller.signal })
+    void requestData<{ name: string; icon?: string | null }[]>('/api/categories', {
+      signal: controller.signal,
+    })
       .then((rows) => {
         if (!controller.signal.aborted) {
           setCategories(rows);
@@ -1041,7 +1045,7 @@ function CategoryNavigation({
           ) : categories.length === 0 ? (
             <div className="nav-category-label">No categories available.</div>
           ) : (
-            categories.map(({ name }) => (
+            categories.map(({ name, icon }) => (
               <Link
                 key={name}
                 className="dropdown-option"
@@ -1049,7 +1053,7 @@ function CategoryNavigation({
                 onClick={onSelect}
                 aria-current={selected === name ? 'page' : undefined}
               >
-                <CategoryIcon category={name} />
+                <CategoryIcon category={name} icon={icon} />
                 <span>{name}</span>
                 {selected === name && <Check className="nav-category-check" size={16} />}
               </Link>

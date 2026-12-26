@@ -1,0 +1,116 @@
+.category-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.category-heading h2 {
+  font-size: 20px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.category-management-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 16px;
+}
+.category-management-card,
+.category-editor {
+  display: grid;
+  gap: 14px;
+  border-radius: 18px;
+  padding: 18px;
+  min-width: 0;
+}
+.category-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--muted);
+}
+.category-photo img {
+  object-fit: cover;
+}
+.category-photo > svg {
+  width: 34px;
+  height: 34px;
+}
+.category-editor form,
+.category-editor-part {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  min-width: 0;
+}
+.category-editor-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.category-editor-part h3 {
+  font-size: 16px;
+  font-weight: 500;
+}
+.category-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.category-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(108px, 1fr));
+  gap: 8px;
+}
+.category-icon-grid .button {
+  min-height: 58px;
+  flex-direction: column;
+  white-space: normal;
+}
+.category-image-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  max-height: 48dvh;
+  overflow-y: auto;
+}
+.category-image-choice.button {
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  min-width: 0;
+  padding: 8px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 767px) {
+  .category-editor-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .category-management-card,
+  .category-editor {
+    padding: 14px;
+  }
+  .workspace-dock .workspace-manager-nav {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 2px;
+  }
+  .workspace-manager-nav a {
+    min-width: 0;
+    padding-inline: 3px;
+    font-size: 10px;
+    white-space: normal;
+    text-align: center;
+  }
+  .workspace-manager-nav .workspace-dock-icon {
+    width: 34px;
+    height: 34px;
+  }
+}

@@ -20,12 +20,13 @@ import { CategoryIcon } from '@/components/category-icon';
 import { Dropdown } from '@/components/dropdown';
 import { Button } from '@/components/button';
 import { Reveal } from '@/components/reveal';
-import { requestData, money, salePrice, type Product } from '@/lib/catalogue';
+import { requestData, money, salePrice, formatDiscount, type Product } from '@/lib/catalogue';
 import styles from './market.module.css';
 type Result = {
   rows: Product[];
   total: number;
   categories: string[];
+  categoryIcons?: Record<string, string | null>;
   stores: string[];
   maxPrice: number;
 };
@@ -52,7 +53,7 @@ function Card({ product: p, index }: { product: Product; index: number }) {
         ) : (
           <ShoppingBasket />
         )}
-        {p.discount > 0 && <span className={styles.badge}>−{p.discount}%</span>}
+        {p.discount > 0 && <span className={styles.badge}>−{formatDiscount(p.discount)}%</span>}
       </div>
       <p className={styles.muted}>
         {p.category} · {p.unit}
@@ -196,7 +197,7 @@ export function Market() {
             onClick={() => update({ category: c, page: '' })}
           >
             <span className={styles.aisleIcon}>
-              <CategoryIcon category={c} />
+              <CategoryIcon category={c} icon={result.categoryIcons?.[c]} />
             </span>
             {c || 'Everything'}
           </button>

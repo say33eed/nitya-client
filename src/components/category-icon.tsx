@@ -13,9 +13,24 @@ import {
   CupSoda,
 } from 'lucide-react';
 
-export function CategoryIcon({ category }: { category: string }) {
+export const categoryIconOptions = [
+  { value: 'basket', label: 'Basket', Icon: ShoppingBasket },
+  { value: 'carrot', label: 'Vegetables', Icon: Carrot },
+  { value: 'apple', label: 'Fruit', Icon: Apple },
+  { value: 'wheat', label: 'Grains', Icon: Wheat },
+  { value: 'milk', label: 'Dairy', Icon: Milk },
+  { value: 'egg', label: 'Eggs', Icon: Egg },
+  { value: 'pot', label: 'Pantry', Icon: CookingPot },
+  { value: 'fish', label: 'Fish', Icon: Fish },
+  { value: 'beef', label: 'Meat', Icon: Beef },
+  { value: 'bean', label: 'Beans', Icon: Bean },
+  { value: 'drink', label: 'Drinks', Icon: CupSoda },
+  { value: 'grid', label: 'Grid', Icon: LayoutGrid },
+];
+
+export function CategoryIcon({ category, icon }: { category: string; icon?: string | null }) {
   const name = category.toLowerCase();
-  const Icon = !name
+  const fallback = !name
     ? LayoutGrid
     : /vegetable|produce/.test(name)
       ? Carrot
@@ -38,5 +53,6 @@ export function CategoryIcon({ category }: { category: string }) {
                       : /pantry|cooking|spice|oil/.test(name)
                         ? CookingPot
                         : ShoppingBasket;
+  const Icon = categoryIconOptions.find((option) => option.value === icon)?.Icon ?? fallback;
   return <Icon size={24} aria-hidden="true" />;
 }

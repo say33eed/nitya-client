@@ -4,13 +4,14 @@ import { CardSkeleton } from '@/components/loading';
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowUpRight, ShoppingBasket } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+import { CategoryIcon } from '@/components/category-icon';
 import { Reveal } from '@/components/reveal';
 import { Button } from '@/components/button';
 import { requestData } from '@/lib/catalogue';
 import styles from './shop-categories.module.css';
 
-type Category = { name: string; count: number; image?: string };
+type Category = { name: string; count: number; image?: string | null; icon?: string | null };
 
 function CategoryTile({ category, index }: { category: Category; index: number }) {
   const [failed, setFailed] = useState(false);
@@ -28,7 +29,7 @@ function CategoryTile({ category, index }: { category: Category; index: number }
               onError={() => setFailed(true)}
             />
           ) : (
-            <ShoppingBasket size={32} aria-hidden="true" />
+            <CategoryIcon category={category.name} icon={category.icon} />
           )}
         </div>
         <div className={styles.label}>

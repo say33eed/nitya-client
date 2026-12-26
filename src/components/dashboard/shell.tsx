@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { IntelligentCart } from '../grocery-assistant';
 import {
   CreditCard,
+  Shapes,
   ShoppingBag,
   Store,
   PackagePlus,
@@ -86,6 +87,16 @@ export function DashboardShell({
           },
         ]
       : []),
+    ...((role === 'manager' || role === 'admin') && active
+      ? [
+          {
+            label: 'Categories',
+            href: '/dashboard?view=categories',
+            icon: Shapes,
+            selected: view === 'categories',
+          },
+        ]
+      : []),
     {
       label: 'Profile',
       href: '/dashboard?view=profile',
@@ -98,7 +109,13 @@ export function DashboardShell({
       <aside className="workspace-dock">
         <nav
           aria-label="Workspace navigation"
-          className={role === 'customer' && active ? 'workspace-customer-nav' : undefined}
+          className={
+            role === 'customer' && active
+              ? 'workspace-customer-nav'
+              : role === 'manager' && active
+                ? 'workspace-manager-nav'
+                : undefined
+          }
         >
           {items.map(({ label, href, icon: Icon, selected }) => (
             <Link

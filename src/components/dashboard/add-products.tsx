@@ -2,6 +2,7 @@
 import { FormSkeleton } from '@/components/loading';
 import { notify } from '@/components/toast';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import Link from 'next/link';
 import { Plus } from 'lucide-react';
 import { Button } from '../button';
 import { Dropdown } from '../dropdown';
@@ -55,7 +56,7 @@ export function AddProducts({
     const field = (name: string) => String(data.get(name) ?? '').trim();
     const price = Number(field('price'));
     const discountedPrice = field('discountedPrice') ? Number(field('discountedPrice')) : null;
-    const chosenCategory = category === '__new__' ? field('customCategory') : category;
+    const chosenCategory = category;
     setNotice('');
     setError('');
     if (
@@ -186,27 +187,14 @@ export function AddProducts({
                 label="Category"
                 value={category}
                 onChange={setCategory}
-                options={[
-                  ...options.categories.map((value) => ({ value, label: value })),
-                  { value: '__new__', label: 'Create new category' },
-                ]}
+                options={options.categories.map((value) => ({ value, label: value }))}
                 placeholder="Select category"
                 disabled={saving}
               />
             </div>
-            {category === '__new__' && (
-              <label className="auth-label">
-                New category
-                <input
-                  className="field"
-                  name="customCategory"
-                  required
-                  minLength={2}
-                  maxLength={60}
-                  disabled={saving}
-                />
-              </label>
-            )}
+            <Link className="auth-link" href="/dashboard?view=categories">
+              Manage categories
+            </Link>
             <label className="auth-label">
               Description
               <textarea

@@ -2,6 +2,7 @@
 import { WorkspaceSkeleton, CartSkeleton } from '@/components/loading';
 import { notify } from '@/components/toast';
 import { useCallback, Suspense, useState, type FormEvent } from 'react';
+import { ManageCategories } from './dashboard/manage-categories';
 import { CustomerOrders } from './dashboard/customer-orders';
 import { CheckoutView } from './dashboard/checkout-view';
 import { CartView } from './dashboard/cart-view';
@@ -35,6 +36,7 @@ export function DashboardEntry({ view: initialView = 'overview' }: { view?: stri
     'add-products',
     'my-store',
     'manage-orders',
+    'categories',
   ].includes(requested)
     ? requested
     : 'overview';
@@ -47,9 +49,9 @@ export function DashboardEntry({ view: initialView = 'overview' }: { view?: stri
       ? role === 'customer'
         ? ['cart', 'checkout', 'my-orders']
         : role === 'manager' && data.user.storeId
-          ? ['my-store', 'add-products', 'manage-orders']
+          ? ['my-store', 'add-products', 'manage-orders', 'categories']
           : role === 'admin'
-            ? ['managers', 'transactions']
+            ? ['managers', 'transactions', 'categories']
             : []
       : []),
   ];
@@ -123,6 +125,10 @@ export function DashboardEntry({ view: initialView = 'overview' }: { view?: stri
         user.active === true &&
         user.storeId ? (
         <AddProducts key={user.id} />
+      ) : view === 'categories' &&
+        user.active === true &&
+        (user.role === 'admin' || (user.role === 'manager' && user.storeId)) ? (
+        <ManageCategories key={user.id} role={user.role} />
       ) : view === 'profile' ? (
         <Profile key={user.id} user={user} refresh={refetch} />
       ) : view === 'managers' && user.role === 'admin' && user.active === true ? (
