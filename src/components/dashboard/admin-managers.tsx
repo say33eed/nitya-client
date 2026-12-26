@@ -15,6 +15,18 @@ type User = {
   active: boolean;
   blocked: boolean;
 };
+type AuditSettings = Pick<User, 'role' | 'active' | 'blocked'>;
+type Audit = {
+  id: string;
+  actor: { name: string };
+  target: { name: string };
+  before: AuditSettings;
+  after: AuditSettings;
+  createdAt: string;
+};
+function describe(value: AuditSettings) {
+  return `${value.role} · ${value.blocked ? 'Blocked' : value.active ? 'Active' : 'Inactive'}`;
+}
 const options = [
   { value: 'customer', label: 'Customer' },
   { value: 'manager', label: 'Store manager' },
@@ -25,6 +37,8 @@ export function AdminManagers({ userId }: { userId: string }) {
   const [error, setError] = useState('');
   const [revision, setRevision] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [audit, setAudit] = useState<Audit[] | null>(null);
+  const [auditError, setAuditError] = useState('');
   const [draft, setDraft] = useState<User | null>(null);
   useEffect(() => {
     const controller = new AbortController();
@@ -35,6 +49,16 @@ export function AdminManagers({ userId }: { userId: string }) {
       .catch((cause: unknown) => {
         if (!controller.signal.aborted)
           setError(cause instanceof Error ? cause.message : 'Unable to load users.');
+      });
+    requestData<Audit[]>('/api/admin/users/audit', { signal: controller.signal })
+      .then((data) => {
+        if (!controller.signal.aborted) {
+          setAudit(data);
+          setAuditError('');
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setAuditError('Unable to load audit history.');
       });
     return () => controller.abort();
   }, [revision]);
@@ -49,6 +73,7 @@ export function AdminManagers({ userId }: { userId: string }) {
       });
       setRows((old) => old?.map((row) => (row.id === result.id ? result : row)) ?? null);
       setDraft(null);
+      setRevision((value) => value + 1);
       notify('success', 'Account updated.');
     } catch (cause) {
       notify('error', cause instanceof Error ? cause.message : 'Unable to update account.');
@@ -104,7 +129,7 @@ export function AdminManagers({ userId }: { userId: string }) {
                 <Button
                   size="sm"
                   variant="outline"
-                  disabled={busy || row.id === userId || row.role === 'admin'}
+                  disabled={busy || row.id === userId}
                   onClick={() => setDraft({ ...row })}
                 >
                   Manage
@@ -113,6 +138,36 @@ export function AdminManagers({ userId }: { userId: string }) {
             ))}
           </>
         )}
+      </div>
+      <div className="workspace-heading">
+        <h2>Administrative activity.</h2>
+        <p className="muted-text">Latest 50 account permission changes.</p>
+      </div>
+      <div className="workspace-tile manager-list">
+        {auditError && (
+          <div role="alert">
+            <p>{auditError}</p>
+            <Button variant="outline" onClick={() => setRevision((value) => value + 1)}>
+              Retry
+            </Button>
+          </div>
+        )}
+        {!audit && !auditError && <RecordSkeleton label="Loading activity" />}
+        {audit?.length === 0 && <p>No permission changes recorded yet.</p>}
+        {audit?.map((entry) => (
+          <article
+            key={entry.id}
+            className="border-b border-[var(--border)] py-4 last:border-0 break-words"
+          >
+            <strong>
+              {entry.actor.name} updated {entry.target.name}
+            </strong>
+            <p className="muted-text">{new Date(entry.createdAt).toLocaleString()}</p>
+            <p>
+              {describe(entry.before)} → {describe(entry.after)}
+            </p>
+          </article>
+        ))}
       </div>
       {draft && (
         <ConfirmationDialog label="Manage account" busy={busy} onClose={() => setDraft(null)}>
@@ -129,6 +184,7 @@ export function AdminManagers({ userId }: { userId: string }) {
                 setDraft({
                   ...draft,
                   role,
+                  blocked: role === 'admin' ? false : draft.blocked,
                   active: role === 'manager' ? draft.role === 'manager' && draft.active : true,
                 })
               }
@@ -148,14 +204,14 @@ export function AdminManagers({ userId }: { userId: string }) {
               <input
                 type="checkbox"
                 checked={draft.blocked}
-                disabled={busy}
+                disabled={busy || draft.role === 'admin'}
                 onChange={(event) => setDraft({ ...draft, blocked: event.target.checked })}
               />{' '}
               Block account
             </label>
             <p className="muted-text">
-              Role changes and blocking end existing sessions. Admin promotions cannot be reversed
-              here.
+              Permission changes end existing sessions. You cannot modify your own permissions. To
+              block an administrator, select a non-admin role first.
             </p>
             <div className="flex flex-wrap gap-3">
               <Button
